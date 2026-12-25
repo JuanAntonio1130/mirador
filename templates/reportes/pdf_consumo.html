@@ -1,0 +1,45 @@
+{% load static xaf_tags %}<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Reporte de consumo</title>
+  <link rel="stylesheet" href="static/css/pdf.css">
+</head>
+<body>
+{% include "partials/pdf_cabecera.html" with documento="REPORTE DE CONSUMO DE INSUMOS" subtitulo=periodo %}
+<div class="resumen-caja">
+  <strong>Periodo:</strong> {{ periodo }} &nbsp;·&nbsp; <strong>Eventos:</strong> {{ eventos }} &nbsp;·&nbsp;
+  <strong>Costo total de insumos:</strong> {{ total_costo|xaf }} {{ empresa.moneda }}
+</div>
+
+<h3 class="seccion">COMPARATIVA DE CARNES / PROTEÍNAS</h3>
+<table class="tabla-datos">
+  <thead><tr><th>PROTEÍNA</th><th class="num">CANTIDAD (kg)</th><th class="num">% DEL TOTAL</th></tr></thead>
+  <tbody>
+    {% for nombre, kg, pct in comparativa %}
+    <tr><td><strong>{{ nombre }}</strong></td><td class="num">{{ kg }}</td><td class="num">{{ pct }}%</td></tr>
+    {% empty %}<tr><td colspan="3" style="text-align:center;color:#8d7a68">Sin consumo de proteínas registrado en el periodo.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<h3 class="seccion">CONSUMO POR INSUMO</h3>
+<table class="tabla-datos">
+  <thead><tr><th>INSUMO</th><th>CATEGORÍA</th><th class="num">CANTIDAD</th><th style="width:20mm">UNIDAD</th><th class="num">COSTO</th></tr></thead>
+  <tbody>
+    {% for i in por_insumo %}
+    <tr>
+      <td><strong>{{ i.nombre }}</strong></td>
+      <td>{{ i.categoria }}</td>
+      <td class="num">{{ i.cantidad|floatformat:2 }}</td>
+      <td>{{ i.unidad }}</td>
+      <td class="num">{{ i.costo|xaf }}</td>
+    </tr>
+    {% empty %}<tr><td colspan="5" style="text-align:center;color:#8d7a68">Sin consumo registrado en el periodo.</td></tr>
+    {% endfor %}
+    <tr class="subtotal"><td colspan="4" style="text-align:right">TOTAL</td>
+      <td class="num">{{ total_costo|xaf }} {{ empresa.moneda }}</td></tr>
+  </tbody>
+</table>
+</body>
+</html>

@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% load xaf_tags %}
+{% block contenido %}
+<h3 class="texto-cafe"><i class="bi bi-speedometer2 texto-dorado"></i> Dashboard de análisis</h3>
+
+<form class="card mb-3" method="get"><div class="card-body">
+  <div class="row g-2 align-items-end">
+    <div class="col-6 col-md-3"><label class="form-label small">Desde</label><input type="date" class="form-control form-control-sm" name="desde" value="{{ filtros.desde }}"></div>
+    <div class="col-6 col-md-3"><label class="form-label small">Hasta</label><input type="date" class="form-control form-control-sm" name="hasta" value="{{ filtros.hasta }}"></div>
+    <div class="col-6 col-md-3"><label class="form-label small">Cliente</label>
+      <select class="form-select form-select-sm" name="cliente">
+        <option value="">Todos</option>
+        {% for c in clientes %}<option value="{{ c.pk }}" {% if filtros.cliente == c.pk|stringformat:"s" %}selected{% endif %}>{{ c.nombre }}</option>{% endfor %}
+      </select></div>
+    <div class="col-6 col-md-3"><label class="form-label small">Menú</label>
+      <select class="form-select form-select-sm" name="menu">
+        <option value="">Todos</option>
+        {% for m in menus %}<option value="{{ m.pk }}" {% if filtros.menu == m.pk|stringformat:"s" %}selected{% endif %}>{{ m.nombre }}</option>{% endfor %}
+      </select></div>
+    <div class="col-md-2"><button class="btn btn-cafe btn-sm w-100"><i class="bi bi-arrow-repeat"></i> Aplicar filtros</button></div>
+  </div>
+</div></form>
+
+<div class="row g-3 mb-3">
+  <div class="col-6 col-lg-2"><div class="card kpi h-100"><div class="card-body py-2">
+    <div class="etiqueta">Eventos</div><div class="valor">{{ kpis.eventos }}</div></div></div></div>
+  <div class="col-6 col-lg-2"><div class="card kpi h-100"><div class="card-body py-2">
+    <div class="etiqueta">Facturado</div><div class="valor">{{ kpis.facturado|xaf }}</div></div></div></div>
+  <div class="col-6 col-lg-2"><div class="card kpi h-100"><div class="card-body py-2">
+    <div class="etiqueta">Cobrado</div><div class="valor text-success">{{ kpis.cobrado|xaf }}</div></div></div></div>
+  <div class="col-6 col-lg-2"><div class="card kpi h-100"><div class="card-body py-2">
+    <div class="etiqueta">Por cobrar</div><div class="valor text-danger">{{ kpis.pendiente|xaf }}</div></div></div></div>
+  <div class="col-6 col-lg-2"><div class="card kpi h-100"><div class="card-body py-2">
+    <div class="etiqueta">Costo insumos</div><div class="valor">{{ kpis.costo_insumos|xaf }}</div></div></div></div>
+  <div class="col-6 col-lg-2"><div class="card kpi h-100"><div class="card-body py-2">
+    <div class="etiqueta">Margen bruto</div><div class="valor">{{ kpis.margen|xaf }}</div></div></div></div>
+</div>
+
+<div class="row g-3 charts-row">
+  <div class="col-lg-6">
+    <div class="card h-100"><div class="card-header"><i class="bi bi-cup-hot texto-dorado"></i> Consumo comparativo por proteína (kg y %)</div>
+      <div class="card-body"><canvas id="chProteinas"></canvas></div></div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card h-100"><div class="card-header"><i class="bi bi-graph-up texto-dorado"></i> Ingresos mensuales vs costos estimados de insumos
+      {% if ingresos_mensuales.proyeccion %}<span class="badge text-bg-light border ms-2">proyección próximo mes: {{ ingresos_mensuales.proyeccion|xaf }}</span>{% endif %}</div>
+      <div class="card-body"><canvas id="chIngresos"></canvas></div></div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card h-100"><div class="card-header"><i class="bi bi-trophy texto-dorado"></i> Menús más solicitados y clientes con mayor facturación</div>
+      <div class="card-body"><canvas id="chMenus"></canvas></div></div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card h-100"><div class="card-header"><i class="bi bi-calendar-week texto-dorado"></i> Consumo acumulado de insumos por día (costo)</div>
+      <div class="card-body"><canvas id="chAcumulado"></canvas></div></div>
+  </div>
+</div>
+
+{{ datos|json_script:"datos-dashboard" }}
+{% endblock %}
+{% block scripts %}
+<script>
+const fmt = v => new Intl.NumberFormat('es-GQ', {maximumFractionDigits:0}).format(v) + ' FCFA';
+const D = JSON.parse(document.getElementById('datos-dashboard').textContent);
+const dorado = '#c9a227', cafe = '#4e342e', verde = '#2e7d32', gris = '#8d6e63';
+
+function render(){
+  new Chart(document.getElementById('chProteinas'), {
+    type: 'bar',
+    data: { labels: D.proteinas.labels, datasets: [
+      { label: 'kg consumidos', data: D.proteinas.kg, backgroundColor: cafe },
+      { label: '% del total', data: D.proteinas.pct, type: 'line', borderColor: dorado,
+        backgroundColor: dorado, yAxisID: 'y1', tension: .3 } ] },
+    options: { responsive: true, maintainAspectRatio: false, animation: false,
+      scales: { y: { beginAtZero: true, title: {display: true, text: 'kg'} },
+                y1: { position: 'right', beginAtZero: true, max: 100, grid: {drawOnChartArea: false},
+                      title: {display: true, text: '%'} } },
+      plugins: { tooltip: { callbacks: { label: c => `${c.dataset.label}: ${c.parsed.y}` } } } }
+  });
+  new Chart(document.getElementById('chIngresos'), {
+    type: 'bar',
+    data: { labels: D.ingresos.labels, datasets: [
+      { label: 'Ingresos', data: D.ingresos.ingresos, backgroundColor: dorado },
+      { label: 'Costo insumos', data: D.ingresos.costos, backgroundColor: cafe } ] },
+    options: { responsive: true, maintainAspectRatio: false, animation: false,
+      scales: { y: { beginAtZero: true, ticks: { callback: v => fmt(v) } } } }
+  });
+  new Chart(document.getElementById('chMenus'), {
+    type: 'bar',
+    data: { labels: [...D.menus.labels, ...D.clientes.labels], datasets: [
+      { label: 'Facturado por menú', data: [...D.menus.valores, ...Array(D.clientes.labels.length).fill(null)], backgroundColor: dorado },
+      { label: 'Facturado por cliente', data: [...Array(D.menus.labels.length).fill(null), ...D.clientes.valores], backgroundColor: gris } ] },
+    options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, animation: false,
+      scales: { x: { beginAtZero: true, ticks: { callback: v => fmt(v) } } } }
+  });
+  new Chart(document.getElementById('chAcumulado'), {
+    type: 'line',
+    data: { labels: D.acumulado.labels, datasets: [
+      { label: 'Consumo acumulado (costo)', data: D.acumulado.acumulado, borderColor: cafe,
+        backgroundColor: 'rgba(201,162,39,.25)', fill: true, tension: .25 } ] },
+    options: { responsive: true, maintainAspectRatio: false, animation: false,
+      scales: { y: { beginAtZero: true, ticks: { callback: v => fmt(v) } } } }
+  });
+}
+if (window.Chart) render();
+else window.addEventListener('load', render);
+</script>
+{% endblock %}

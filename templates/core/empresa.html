@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block contenido %}
+<h3 class="texto-cafe"><i class="bi bi-gear texto-dorado"></i> Configuración de la empresa</h3>
+<p class="text-muted">El logotipo, el sello y la firma se muestran automáticamente en la barra de navegación, el inicio de sesión y en <strong>todos los PDF</strong> (facturas, proformas, nóminas y reportes).</p>
+<div class="row g-3">
+  <div class="col-lg-8">
+    <div class="card"><div class="card-header">Datos y archivos</div>
+      <div class="card-body">
+        <form method="post" enctype="multipart/form-data">
+          {% csrf_token %}
+          <div class="row g-3">
+            <div class="col-md-6"><label class="form-label">{{ form.nombre_comercial.label }}</label>{{ form.nombre_comercial }}</div>
+            <div class="col-md-6"><label class="form-label">{{ form.telefono.label }}</label>{{ form.telefono }}</div>
+            <div class="col-md-6"><label class="form-label">{{ form.ubicacion.label }}</label>{{ form.ubicacion }}</div>
+            <div class="col-md-6"><label class="form-label">{{ form.direccion.label }}</label>{{ form.direccion }}</div>
+            <div class="col-md-4"><label class="form-label">{{ form.moneda.label }}</label>{{ form.moneda }}</div>
+            <div class="col-md-4"><label class="form-label">{{ form.margen_sugerido.label }}</label>{{ form.margen_sugerido }}<div class="form-text">Se usa en el precio sugerido del estimador.</div></div>
+          </div>
+          <hr>
+          <div class="row g-3">
+            <div class="col-md-4">
+              <label class="form-label fw-bold">{{ form.logo.label }}</label>{{ form.logo }}
+              {% if objeto.logo %}<div class="text-center bg-light rounded p-2 mt-2"><img src="{{ objeto.logo.url }}" style="max-height:70px" alt="Logo actual"></div>
+                <div class="form-check small mt-1"><input class="form-check-input" type="checkbox" name="logo-clear" id="logo-clear"><label class="form-check-label" for="logo-clear">Quitar logo (usar placeholder)</label></div>
+              {% else %}<div class="form-text mt-2">Sin logo: se mostrará un placeholder.</div>{% endif %}
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-bold">{{ form.sello.label }}</label>{{ form.sello }}
+              {% if objeto.sello %}<div class="text-center bg-light rounded p-2 mt-2"><img src="{{ objeto.sello.url }}" style="max-height:70px" alt="Sello actual"></div>
+                <div class="form-check small mt-1"><input class="form-check-input" type="checkbox" name="sello-clear" id="sello-clear"><label class="form-check-label" for="sello-clear">Quitar sello</label></div>
+              {% endif %}
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-bold">{{ form.firma.label }}</label>{{ form.firma }}
+              {% if objeto.firma %}<div class="text-center bg-light rounded p-2 mt-2"><img src="{{ objeto.firma.url }}" style="max-height:70px" alt="Firma actual"></div>
+                <div class="form-check small mt-1"><input class="form-check-input" type="checkbox" name="firma-clear" id="firma-clear"><label class="form-check-label" for="firma-clear">Quitar firma</label></div>
+              {% endif %}
+            </div>
+          </div>
+          {{ form.non_field_errors }}
+          <button class="btn btn-cafe mt-3"><i class="bi bi-save"></i> Guardar configuración</button>
+        </form>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card"><div class="card-header">Vista previa del encabezado de PDF</div>
+      <div class="card-body text-center">
+        {% if objeto.logo %}<img src="{{ objeto.logo.url }}" style="max-width:100%; max-height:120px" alt="Logo">{% else %}<div class="p-4 bg-light rounded small text-muted">Placeholder del logotipo</div>{% endif %}
+        <h5 class="texto-cafe mt-2 mb-0">{{ objeto.nombre_comercial }}</h5>
+        <div class="small text-muted">Tel. {{ objeto.telefono }} · {{ objeto.ubicacion }}</div>
+        <div class="small text-muted">{{ objeto.direccion }} · {{ objeto.pais }}</div>
+        <hr>
+        <div class="d-flex justify-content-around">
+          <div><div class="small text-muted">Sello</div>{% if objeto.sello %}<img src="{{ objeto.sello.url }}" style="max-height:60px">{% else %}<div class="small text-muted fst-italic">(sin sello)</div>{% endif %}</div>
+          <div><div class="small text-muted">Firma</div>{% if objeto.firma %}<img src="{{ objeto.firma.url }}" style="max-height:60px">{% else %}<div class="small text-muted fst-italic">(sin firma)</div>{% endif %}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

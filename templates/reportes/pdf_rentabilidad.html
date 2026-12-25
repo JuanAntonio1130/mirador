@@ -1,0 +1,37 @@
+{% load static xaf_tags %}<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Reporte de rentabilidad</title>
+  <link rel="stylesheet" href="static/css/pdf.css">
+</head>
+<body>
+{% include "partials/pdf_cabecera.html" with documento="RENTABILIDAD POR EVENTO" subtitulo=periodo %}
+<h3 class="seccion">EVENTOS DEL PERIODO — {{ periodo }}</h3>
+<table class="tabla-datos">
+  <thead><tr><th>N°</th><th>CLIENTE / CONCEPTO</th><th class="num">INGRESOS</th>
+    <th class="num">COSTO INSUMOS</th><th class="num">MARGEN</th><th class="num">MARGEN %</th></tr></thead>
+  <tbody>
+    {% for x in filas %}
+    <tr>
+      <td>N° {{ x.factura.numero03 }}</td>
+      <td><strong>{{ x.factura.cliente.nombre }}</strong><br><span style="font-size:8pt;color:#6d5c50">{{ x.factura.concepto }}</span></td>
+      <td class="num">{{ x.ingreso|xaf }}</td>
+      <td class="num">{{ x.costo|xaf }}</td>
+      <td class="num"><strong>{{ x.margen|xaf }}</strong></td>
+      <td class="num">{{ x.pct }}%</td>
+    </tr>
+    {% empty %}<tr><td colspan="6" style="text-align:center;color:#8d7a68">Sin eventos en el periodo.</td></tr>
+    {% endfor %}
+    <tr class="subtotal">
+      <td colspan="2" style="text-align:right">TOTALES DEL PERIODO</td>
+      <td class="num">{{ total_ingreso|xaf }}</td>
+      <td class="num">{{ total_costo|xaf }}</td>
+      <td class="num">{{ total_margen|xaf }}</td>
+      <td class="num">{{ pct_margen }}%</td>
+    </tr>
+  </tbody>
+</table>
+<p class="letras">El costo de insumos se estima con las recetas por comensal registradas en el menú de cada evento.</p>
+</body>
+</html>

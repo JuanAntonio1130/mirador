@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% load xaf_tags %}
+{% block contenido %}
+<div class="d-flex flex-wrap gap-2 align-items-center mb-3">
+  <h3 class="texto-cafe mb-0"><i class="bi bi-cash-stack texto-dorado"></i> Nómina {{ nomina.get_mes_nombre }} {{ nomina.anio }}</h3>
+  <span class="badge {% if nomina.estado == 'CERRADA' %}bg-success{% else %}bg-secondary{% endif %}">{{ nomina.get_estado_display }}</span>
+  <div class="ms-auto d-flex gap-2">
+    <a class="btn btn-dorado btn-sm" href="{% url 'personal:nomina_mensual_pdf' nomina.pk %}" target="_blank"><i class="bi bi-filetype-pdf"></i> PDF firmable</a>
+    {% if nomina.estado == 'BORRADOR' %}
+      <a class="btn btn-cafe btn-sm" href="{% url 'personal:nomina_mensual_editar' nomina.pk %}"><i class="bi bi-pencil"></i> Editar</a>
+      <form method="post" action="{% url 'personal:nomina_mensual_estado' nomina.pk %}">
+        {% csrf_token %}
+        <button class="btn btn-outline-success btn-sm" type="submit"><i class="bi bi-lock"></i> Cerrar nómina</button>
+      </form>
+    {% else %}
+      <form method="post" action="{% url 'personal:nomina_mensual_estado' nomina.pk %}">
+        {% csrf_token %}
+        <button class="btn btn-outline-secondary btn-sm" type="submit"><i class="bi bi-unlock"></i> Reabrir nómina</button>
+      </form>
+    {% endif %}
+  </div>
+</div>
+{% if nomina.estado == 'BORRADOR' and hay_salarios_sin_base %}
+<div class="alert alert-warning d-flex flex-wrap gap-3 align-items-center" role="alert">
+  <span>Hay líneas con salario base 0 aunque el empleado tiene salario registrado.</span>
+  <form class="ms-auto" method="post"
+        action="{% url 'personal:nomina_mensual_rellenar_salarios' nomina.pk %}">
+    {% csrf_token %}
+    <button class="btn btn-warning btn-sm" type="submit">
+      Copiar salario actual a líneas en cero
+    </button>
+  </form>
+</div>
+{% endif %}
+<div class="card"><div class="card-body">
+  <div class="table-responsive"><table class="table tabla-mk">
+    <thead><tr><th>Empleado</th><th>Cargo</th><th class="text-end">Salario base</th><th class="text-end">Bonos</th><th class="text-end">Deducciones</th><th class="text-end">Neto a pagar</th></tr></thead>
+    <tbody>
+      {% for l in nomina.lineas.all %}
+      <tr>
+        <td class="fw-bold">{{ l.empleado.nombre }}</td>
+        <td>{{ l.empleado.cargo_mostrar }}</td>
+        <td class="text-end">{{ l.salario_base|xaf }}</td>
+        <td class="text-end">{{ l.bonos|xaf }}</td>
+        <td class="text-end">{{ l.deducciones|xaf }}</td>
+        <td class="text-end fw-bold">{{ l.neto|xaf }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+    <tfoot><tr><th colspan="5" class="text-end">TOTAL NETO</th><th class="text-end fs-5 texto-cafe">{{ nomina.total_neto|xaf }} {{ empresa.moneda }}</th></tr></tfoot>
+  </table></div>
+  {% if nomina.notas %}<div class="small text-muted">Notas: {{ nomina.notas }}</div>{% endif %}
+</div></div>
+{% endblock %}

@@ -1,0 +1,27 @@
+{% load static xaf_tags %}
+{# Cabecera común de todos los PDF: logo + datos + título + N°/estado #}
+<table class="cabecera"><tr>
+  <td class="logo-celda">
+    {% if empresa.logo %}
+      <img class="logo-empresa {% if logo_grande %}grande{% endif %}" src="{{ empresa.logo|b64img }}" alt="Logo">
+    {% else %}
+      <div style="width:40mm;height:22mm;border:0.8pt dashed #b9a88f;
+                  text-align:center;padding-top:8mm;color:#b9a88f;font-size:7pt;">
+        LOGOTIPO
+      </div>
+    {% endif %}
+  </td>
+  <td class="datos">
+    <h2>{{ empresa.nombre_comercial }}</h2>
+    <p>Teléfono: {{ empresa.telefono }} &nbsp;·&nbsp; {{ empresa.ubicacion }}{% if empresa.direccion %} · {{ empresa.direccion }}{% endif %}</p>
+    <p>{{ empresa.pais }} · Moneda: {{ empresa.moneda }}</p>
+  </td>
+  <td class="doc-titulo">
+    <h1>{{ documento }}</h1>
+    {% if numero_doc %}<div class="numero">{{ numero_doc }}</div>{% endif %}
+    {% if estado_doc %}<div class="estado {% if es_proforma %}proforma{% endif %} {% if estado_doc == 'PAGADA' %}pagada{% endif %}">{{ estado_doc }}</div>{% endif %}
+    {% if subtitulo %}<div style="color:#c9a227;font-weight:bold;margin-top:1mm;font-size:9pt;letter-spacing:0.5pt">{{ subtitulo }}</div>{% endif %}
+  </td>
+</tr></table>
+<hr class="regla-dorada">
+<div class="pie-texto">{{ empresa.nombre_comercial }} · Tel. {{ empresa.telefono }} · {{ empresa.ubicacion }} · Generado el {% now "d/m/Y H:i" %}</div>

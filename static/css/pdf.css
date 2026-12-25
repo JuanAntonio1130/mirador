@@ -1,0 +1,83 @@
+/* Estilos de impresión — WeasyPrint y xhtml2pdf; paleta marrón/dorado */
+@page {
+  size: A4;
+  margin: 12mm 12mm 20mm 12mm;
+  @bottom-center {
+    content: string(empresa-pie);
+    font-family: 'DejaVu Sans', sans-serif;
+    font-size: 7.5pt;
+    color: #96887a;
+  }
+  @bottom-right {
+    content: "Página " counter(page) " de " counter(pages);
+    font-family: 'DejaVu Sans', sans-serif;
+    font-size: 7.5pt;
+    color: #96887a;
+  }
+}
+
+body { font-family: 'DejaVu Sans', sans-serif; font-size: 9.5pt; color: #2b2b2b; }
+.pie-texto { visibility: hidden; height: 0; margin: 0; font-size: 0.1pt;
+  string-set: empresa-pie content(); }
+.logo-empresa { width: 40mm; height: auto; object-fit: contain; }
+.logo-empresa.grande { width: 52mm; }
+
+table.cabecera { width: 100%; border-collapse: collapse; }
+.cabecera td { border: 0; padding: 0; vertical-align: top; }
+.cabecera .logo-celda { width: 44mm; }
+.cabecera .datos { width: 80mm; padding-top: 2mm; }
+.cabecera .datos h2 { margin: 0; color: #4e342e; font-size: 12.5pt; letter-spacing: .04em; }
+.cabecera .datos p { margin: 0.6mm 0; color: #6d5c50; font-size: 8.5pt; }
+
+.cabecera .doc-titulo { width: 62mm; text-align: right; }
+.doc-titulo h1 { margin: 0; color: #4e342e; font-size: 19pt; letter-spacing: .08em; }
+.doc-titulo .numero { font-size: 12pt; color: #c9a227; font-weight: bold; margin-top: 1mm; }
+.doc-titulo .estado { display: inline-block; margin-top: 1.5mm; padding: 1mm 4mm;
+  border-radius: 2mm; font-size: 8pt; letter-spacing: .06em; color: #fff;
+  background: #4e342e; }
+.doc-titulo .estado.proforma { background: #c9a227; }
+.doc-titulo .estado.pagada { background: #2e7d32; }
+
+.regla-dorada { border: none; border-top: 1.6pt solid #c9a227; margin: 4mm 0 5mm; }
+
+h3.seccion { color: #4e342e; font-size: 11pt; letter-spacing: .05em; margin: 5mm 0 2.5mm; }
+
+table.tabla-info { width: 100%; border-collapse: collapse; margin-bottom: 5mm; }
+table.tabla-info td { border: 0.6pt solid #d8cdbd; padding: 2.2mm 3mm; font-size: 9.5pt; }
+table.tabla-info td.etiqueta { background: #f5efe2; color: #4e342e; font-weight: bold;
+  width: 38%; letter-spacing: .03em; }
+
+table.tabla-datos { width: 100%; border-collapse: collapse; }
+table.tabla-datos th { background: #4e342e; color: #f5e9d7; padding: 2.4mm 2.6mm;
+  font-size: 8.5pt; text-align: left; letter-spacing: .05em; }
+table.tabla-datos td { border-bottom: 0.5pt solid #e2d9c8; padding: 2.1mm 2.6mm;
+  font-size: 9pt; }
+.empleado-detalle { color: #6d5c50; font-size: 7.5pt; }
+table.tabla-datos tr:nth-child(even) td { background: #faf6ef; }
+table.tabla-datos td.num, table.tabla-datos th.num { text-align: right; }
+table.tabla-datos tr.subtotal td { background: #efe6d4; font-weight: bold; color: #4e342e; }
+table.tabla-datos td.firma-casilla { border: 0.8pt solid #b9a88f; width: 34mm; height: 14mm; }
+
+table.tabla-totales { width: 100%; border-collapse: collapse; margin-top: 2.5mm;
+  page-break-inside: avoid; }
+table.tabla-datos tr { page-break-inside: avoid; }
+table.tabla-totales td { padding: 1.8mm 3mm; font-size: 9.5pt; }
+table.tabla-totales td.texto { text-align: right; color: #4e342e; font-weight: bold; }
+table.tabla-totales td.valor { text-align: right; width: 42mm; font-weight: bold; }
+table.tabla-totales tr.total-final td { background: #4e342e; color: #fff; }
+table.tabla-totales tr.total-final td .grande { color: #e6c968; font-size: 13pt; }
+table.tabla-totales tr.total-final td.texto { color: #e6c968; }
+
+.letras { color: #6d5c50; font-style: italic; font-size: 8.5pt; margin: 2.5mm 0 6mm; }
+
+table.pie-firma { width: 100%; border-collapse: collapse; margin-top: 14mm; }
+.pie-firma td.bloque { width: 50%; border: 0; padding: 0 6mm; text-align: center;
+  vertical-align: bottom; }
+.pie-firma .linea { border-top: 0.7pt solid #7a6a58; margin-top: 16mm; padding-top: 1.5mm;
+  font-size: 8.5pt; color: #4e342e; }
+.sello-img { max-width: 30mm; max-height: 26mm; opacity: .85; }
+.firma-img { max-width: 38mm; max-height: 18mm; }
+
+.resumen-caja { border: 0.8pt solid #c9a227; background: #fdf9ee; padding: 3mm 4mm;
+  margin-bottom: 5mm; font-size: 9pt; }
+.resumen-caja strong { color: #4e342e; }

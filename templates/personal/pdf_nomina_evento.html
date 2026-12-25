@@ -1,0 +1,60 @@
+{% load static xaf_tags %}<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Planilla de pago por evento</title>
+  <link rel="stylesheet" href="static/css/pdf.css">
+</head>
+<body>
+{% include "partials/pdf_cabecera.html" with documento="PLANILLA DE PAGO POR EVENTO" subtitulo="CATERING — "|add:titulo2 %}
+
+<h3 class="seccion">DATOS DEL EVENTO</h3>
+<table class="tabla-info">
+  <tr><td class="etiqueta">Factura / Evento</td><td><strong>Factura N° {{ factura.numero03 }} — Cliente: {{ factura.cliente.nombre }}</strong></td></tr>
+  <tr><td class="etiqueta">CONCEPTO</td><td>{{ factura.concepto }} · Lugar: {{ factura.lugar }}</td></tr>
+  <tr><td class="etiqueta">Fecha del evento</td><td>{% if fecha_inicio and fecha_fin and fecha_inicio == fecha_fin %}{{ fecha_inicio|date:"d/m/Y" }}{% elif fecha_inicio %}{{ fecha_inicio|date:"d/m/Y" }} — {{ fecha_fin|date:"d/m/Y" }} ({{ factura.num_dias }} días){% else %}—{% endif %}</td></tr>
+  {% if nomina.fecha %}<tr><td class="etiqueta">Fecha de pago</td><td>{{ nomina.fecha|date:"d/m/Y" }}</td></tr>{% endif %}
+</table>
+
+<h3 class="seccion">TRABAJADORES DEL SERVICIO</h3>
+<table class="tabla-datos">
+  <thead>
+    <tr>
+      <th>EMPLEADO</th><th>CÉDULA</th><th>ROL EN EL EVENTO</th>
+      <th class="num">DÍAS</th><th class="num">TARIFA/DÍA</th>
+      <th class="num">A PAGAR</th><th style="width:36mm">FIRMA</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for l in lineas %}
+    <tr>
+      <td><strong>{{ l.empleado.nombre }}</strong></td>
+      <td>{{ l.empleado.cedula|default:"—" }}</td>
+      <td>{{ l.rol }}</td>
+      <td class="num">{{ l.dias|floatformat:1 }}</td>
+      <td class="num">{{ l.tarifa_dia|xaf }}</td>
+      <td class="num"><strong>{{ l.subtotal|xaf }}</strong></td>
+      <td class="firma-casilla"></td>
+    </tr>
+    {% endfor %}
+    <tr class="subtotal">
+      <td colspan="5" style="text-align:right">TOTAL A PAGAR AL PERSONAL DEL EVENTO</td>
+      <td class="num">{{ total_pagar|xaf }} {{ empresa.moneda }}</td>
+      <td></td>
+    </tr>
+  </tbody>
+</table>
+{% if nomina.notas %}<p class="letras" style="font-style:normal">Notas: {{ nomina.notas }}</p>{% endif %}
+
+<table class="pie-firma"><tr>
+  <td class="bloque">
+    <div class="linea">Supervisado por — Cocina / Montaje</div>
+  </td>
+  <td class="bloque">
+    {% if empresa.firma %}<img class="firma-img" src="{{ empresa.firma|b64img }}" alt="">{% endif %}
+    {% if empresa.sello %}<img class="sello-img" src="{{ empresa.sello|b64img }}" alt="">{% endif %}
+    <div class="linea">Autorizado por — Gerencia</div>
+  </td>
+</tr></table>
+</body>
+</html>

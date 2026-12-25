@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block sin_sesion %}
+<div class="mk-login">
+  <div class="card shadow" style="width: min(420px, 92vw);">
+    <div class="card-body p-4 text-center">
+      {% if empresa.logo %}
+        <img class="logo-login mb-3" src="{{ empresa.logo.url }}" alt="Logo">
+      {% endif %}
+      <h4 class="texto-cafe mb-1">{{ empresa.nombre_comercial }}</h4>
+      <p class="text-muted small mb-4">{{ empresa.ubicacion }} · Tel. {{ empresa.telefono }}</p>
+      {% if messages %}
+        {% for m in messages %}
+          <div class="alert alert-info py-2 small">{{ m }}</div>
+        {% endfor %}
+      {% endif %}
+      <form method="post">
+        {% csrf_token %}
+        <div class="mb-3 text-start">{{ form.username.label_tag }} {{ form.username }} {{ form.username.errors }}</div>
+        <div class="mb-3 text-start">{{ form.password.label_tag }} {{ form.password }} {{ form.password.errors }}</div>
+        {% if form.non_field_errors %}<div class="alert alert-danger py-2 small">{{ form.non_field_errors }}</div>{% endif %}
+        <button class="btn btn-cafe w-100 py-2"><i class="bi bi-box-arrow-in-right me-1"></i> Entrar</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

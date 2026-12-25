@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% load xaf_tags %}
+{% block contenido %}
+<div class="d-flex flex-wrap gap-2 align-items-center mb-3">
+  <h3 class="texto-cafe mb-0"><i class="bi bi-cash-coin texto-dorado"></i> Planilla — Factura N° {{ nomina.factura.numero|stringformat:"03d" }} ({{ nomina.factura.cliente.nombre }})</h3>
+  <div class="ms-auto d-flex gap-2">
+    <a class="btn btn-dorado btn-sm" href="{% url 'personal:nomina_evento_pdf' nomina.pk %}" target="_blank"><i class="bi bi-filetype-pdf"></i> PDF firmable</a>
+    <a class="btn btn-cafe btn-sm" href="{% url 'personal:nomina_evento_editar' nomina.pk %}"><i class="bi bi-pencil"></i> Editar</a>
+    <a class="btn btn-outline-secondary btn-sm" href="{% url 'facturacion:detalle' nomina.factura.pk %}">Ver factura</a>
+  </div>
+</div>
+<div class="card"><div class="card-body">
+  <div class="table-responsive"><table class="table tabla-mk">
+    <thead><tr><th>Empleado</th><th>Rol en el evento</th><th class="text-end">Días</th><th class="text-end">Tarifa/día</th><th class="text-end">A pagar</th></tr></thead>
+    <tbody>
+      {% for l in nomina.lineas.all %}
+      <tr>
+        <td class="fw-bold">{{ l.empleado.nombre }}</td>
+        <td>{{ l.rol }}</td>
+        <td class="text-end">{{ l.dias|floatformat:1 }}</td>
+        <td class="text-end">{{ l.tarifa_dia|xaf }}</td>
+        <td class="text-end fw-bold">{{ l.subtotal|xaf }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+    <tfoot><tr><th colspan="4" class="text-end">TOTAL A PAGAR</th><th class="text-end fs-5 texto-cafe">{{ nomina.total_pagar|xaf }} {{ empresa.moneda }}</th></tr></tfoot>
+  </table></div>
+  {% if nomina.notas %}<div class="small text-muted">Notas: {{ nomina.notas }}</div>{% endif %}
+</div></div>
+{% endblock %}

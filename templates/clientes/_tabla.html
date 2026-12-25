@@ -1,0 +1,23 @@
+<div class="table-responsive"><table class="table tabla-mk table-hover align-middle">
+  <thead><tr><th>Nombre / Razón social</th><th>NIF / Cédula</th><th>Teléfono</th><th>Estado</th><th></th></tr></thead>
+  <tbody>
+    {% for c in clientes %}
+    <tr>
+      <td class="fw-bold">{{ c.nombre }}</td>
+      <td>{{ c.nif|default:"—" }}</td>
+      <td>{{ c.telefono|default:"—" }}</td>
+      <td>{% if c.activo %}<span class="badge bg-success">Activo</span>{% else %}<span class="badge bg-secondary">Inactivo</span>{% endif %}</td>
+      <td class="text-end">
+        <a class="btn btn-sm btn-outline-secondary" href="{% url 'clientes:editar' c.pk %}"><i class="bi bi-pencil"></i></a>
+        <form class="d-inline" method="post" action="{% url 'clientes:eliminar' c.pk %}"
+              onsubmit="return confirm('¿Eliminar este cliente? No se podrá borrar si tiene facturas asociadas.')">
+          {% csrf_token %}
+          <button class="btn btn-sm btn-outline-danger" type="submit" aria-label="Eliminar cliente"><i class="bi bi-trash"></i></button>
+        </form>
+      </td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="5" class="text-center text-muted py-3">Sin clientes{% if q %} que coincidan con "{{ q }}"{% endif %}.</td></tr>
+    {% endfor %}
+  </tbody>
+</table></div>

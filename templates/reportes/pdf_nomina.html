@@ -1,0 +1,56 @@
+{% load static xaf_tags %}<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Reporte consolidado de nómina</title>
+  <link rel="stylesheet" href="static/css/pdf.css">
+</head>
+<body>
+{% include "partials/pdf_cabecera.html" with documento="NÓMINA CONSOLIDADA" subtitulo=periodo %}
+
+<h3 class="seccion">NÓMINA FIJA DEL RESTAURANTE</h3>
+{% if mensual %}
+<table class="tabla-datos">
+  <thead><tr><th>EMPLEADO</th><th>CARGO</th><th class="num">SALARIO BASE</th>
+    <th class="num">BONOS</th><th class="num">DEDUCCIONES</th><th class="num">NETO</th></tr></thead>
+  <tbody>
+    {% for l in mensual.lineas.all %}
+    <tr><td><strong>{{ l.empleado.nombre }}</strong></td><td>{{ l.empleado.cargo_mostrar }}</td>
+      <td class="num">{{ l.salario_base|xaf }}</td><td class="num">{{ l.bonos|xaf }}</td>
+      <td class="num">{{ l.deducciones|xaf }}</td><td class="num"><strong>{{ l.neto|xaf }}</strong></td></tr>
+    {% endfor %}
+    <tr class="subtotal"><td colspan="5" style="text-align:right">TOTAL FIJO — {{ mensual.get_mes_nombre }} {{ mensual.anio }}</td>
+      <td class="num">{{ total_fijo|xaf }}</td></tr>
+  </tbody>
+</table>
+{% else %}
+<p class="letras">Sin nómina mensual registrada para {{ periodo }}.</p>
+{% endif %}
+
+<h3 class="seccion">NÓMINA POR SERVICIOS DE CATERING DEL PERIODO</h3>
+<table class="tabla-datos">
+  <thead><tr><th>EVENTO</th><th>CLIENTE</th><th>FECHA PAGO</th><th>TRABAJADORES</th><th class="num">TOTAL</th></tr></thead>
+  <tbody>
+    {% for n in nominas_evento %}
+    <tr>
+      <td><strong>Factura N° {{ n.factura.numero03 }}</strong><br><span style="font-size:8pt;color:#6d5c50">{{ n.factura.concepto }}</span></td>
+      <td>{{ n.factura.cliente.nombre }}</td>
+      <td>{{ n.fecha|date:"d/m/Y"|default:"—" }}</td>
+      <td>{{ n.lineas.count }}</td>
+      <td class="num"><strong>{{ n.total_pagar|xaf }}</strong></td>
+    </tr>
+    {% empty %}<tr><td colspan="5" style="text-align:center;color:#8d7a68">Sin planillas de catering en el periodo.</td></tr>
+    {% endfor %}
+    <tr class="subtotal"><td colspan="4" style="text-align:right">TOTAL CATERING</td>
+      <td class="num">{{ total_eventos|xaf }}</td></tr>
+  </tbody>
+</table>
+
+<table class="tabla-totales">
+  <tr class="total-final">
+    <td class="texto">TOTAL NÓMINA DEL PERIODO (FIJA + CATERING)</td>
+    <td class="num"><span class="grande">{{ total_general|xaf }} {{ empresa.moneda }}</span></td>
+  </tr>
+</table>
+</body>
+</html>

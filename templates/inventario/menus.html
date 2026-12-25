@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% load xaf_tags %}
+{% block contenido %}
+<h3 class="texto-cafe"><i class="bi bi-journal-richtext texto-dorado"></i> Menús / Conceptos y recetas</h3>
+<p class="text-muted">Cada concepto tiene su <strong>receta por comensal</strong>; con ella el sistema calcula automáticamente el consumo de insumos de cada evento.</p>
+<div class="card"><div class="card-body">
+  <a href="{% url 'inventario:menu_crear' %}" class="btn btn-cafe btn-sm mb-3"><i class="bi bi-plus-lg"></i> Nuevo menú</a>
+  <div class="table-responsive"><table class="table tabla-mk table-hover align-middle">
+    <thead><tr><th>Menú</th><th>Tipo</th><th class="text-end">Precio/comensal</th><th class="text-end">Costo receta</th><th class="text-end">Margen</th><th>Receta por comensal</th><th></th></tr></thead>
+    <tbody>
+      {% for m in menus %}
+      <tr>
+        <td class="fw-bold">{{ m.nombre }}</td>
+        <td>{{ m.get_tipo_display }}</td>
+        <td class="text-end">{{ m.precio_comensal|xaf }}</td>
+        <td class="text-end">{{ m.costo_receta|xaf }}</td>
+        <td class="text-end">{% if m.precio_comensal and m.costo_receta %}{% widthratio m.costo_receta m.precio_comensal 100 as pct %}{{ pct }}%{% else %}—{% endif %}</td>
+        <td class="small">{% for r in m.recetas.all %}{{ r.cantidad|floatformat:3 }} {{ r.insumo.unidad }} {{ r.insumo.nombre }}{% if not forloop.last %}, {% endif %}{% empty %}<span class="text-muted">sin receta</span>{% endfor %}</td>
+        <td class="text-end">
+          <a class="btn btn-sm btn-outline-secondary" href="{% url 'inventario:menu_editar' m.pk %}" aria-label="Editar menú"><i class="bi bi-pencil"></i></a>
+          <form class="d-inline" method="post" action="{% url 'inventario:menu_eliminar' m.pk %}"
+                onsubmit="return confirm('¿Eliminar este menú y su receta? No se podrá borrar si aparece en facturas.')">
+            {% csrf_token %}
+            <button class="btn btn-sm btn-outline-danger" type="submit" aria-label="Eliminar menú"><i class="bi bi-trash"></i></button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table></div>
+</div></div>
+{% endblock %}

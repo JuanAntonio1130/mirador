@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% load xaf_tags %}
+{% block contenido %}
+<h3 class="texto-cafe"><i class="bi bi-box-seam texto-dorado"></i> Insumos</h3>
+<div class="card mb-3"><div class="card-body">
+  <div class="d-flex gap-2 flex-wrap align-items-center">
+    <a href="{% url 'inventario:insumo_crear' %}" class="btn btn-cafe btn-sm"><i class="bi bi-plus-lg"></i> Nuevo insumo</a>
+    <a href="{% url 'inventario:insumos_csv' %}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-filetype-csv"></i> Exportar</a>
+    <a href="{% url 'inventario:menus' %}" class="btn btn-dorado btn-sm"><i class="bi bi-journal-richtext"></i> Menús y recetas</a>
+    <a href="{% url 'inventario:consumos_csv' %}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-download"></i> Historial de consumo</a>
+    <form class="ms-auto" hx-get="{% url 'inventario:insumos' %}" hx-target="#tabla-insumos" hx-trigger="input changed delay:300ms, search">
+      <input class="form-control form-control-sm" type="search" name="q" value="{{ q }}" placeholder="Buscar insumo…">
+    </form>
+  </div>
+</div></div>
+<div class="card"><div class="card-body">
+  <div id="tabla-insumos">{% include "inventario/_tabla_insumos.html" %}</div>
+</div></div>
+{% endblock %}

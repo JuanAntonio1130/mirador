@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% load xaf_tags %}
+{% block contenido %}
+<h3 class="texto-cafe"><i class="bi bi-cash-coin texto-dorado"></i> Registrar pago — Factura N° {{ factura.numero|stringformat:"03d" }}</h3>
+<div class="card" style="max-width:520px"><div class="card-body">
+  <p class="text-muted small mb-3">Cliente: <strong>{{ factura.cliente.nombre }}</strong> ·
+    Total: {{ factura.total_general|xaf }} · Saldo pendiente: <strong>{{ factura.saldo|xaf }} {{ empresa.moneda }}</strong></p>
+  <form method="post">{% csrf_token %}
+    <div class="mb-3"><label class="form-label">{{ form.fecha.label }}</label>{{ form.fecha }} {{ form.fecha.errors }}</div>
+    <div class="mb-3"><label class="form-label">{{ form.monto.label }}</label>{{ form.monto }} {{ form.monto.errors }}</div>
+    <div class="mb-3"><label class="form-label">{{ form.metodo.label }}</label>{{ form.metodo }}</div>
+    <div class="mb-3"><label class="form-label">{{ form.referencia.label }}</label>{{ form.referencia }}</div>
+    <div class="mb-3"><label class="form-label">{{ form.notas.label }}</label>{{ form.notas }}</div>
+    {{ form.non_field_errors }}
+    <button class="btn btn-cafe"><i class="bi bi-check-lg"></i> Registrar</button>
+    <a href="{% url 'facturacion:detalle' factura.pk %}" class="btn btn-outline-secondary">Cancelar</a>
+  </form>
+</div></div>
+{% endblock %}

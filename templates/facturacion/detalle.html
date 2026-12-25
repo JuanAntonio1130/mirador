@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% load xaf_tags %}
+{% block contenido %}
+<div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+  <h3 class="texto-cafe mb-0"><i class="bi bi-receipt texto-dorado"></i>
+    {{ factura.estado|etiqueta_estado }} N° {{ factura.numero|stringformat:"03d" }}</h3>
+  <span class="badge badge-estado badge-estado-{{ factura.estado }}">{{ factura.estado|etiqueta_estado }}</span>
+  <div class="ms-auto d-flex gap-2 flex-wrap">
+    <a href="{% url 'facturacion:pdf' factura.pk %}" target="_blank" class="btn btn-dorado btn-sm"><i class="bi bi-filetype-pdf"></i> Ver PDF</a>
+    <a href="{% url 'facturacion:editar' factura.pk %}" class="btn btn-cafe btn-sm"><i class="bi bi-pencil"></i> Editar</a>
+    {% if factura.estado != 'FINAL' and factura.estado != 'PAGADA' %}
+    <form method="post" action="{% url 'facturacion:convertir' factura.pk %}">
+      {% csrf_token %}
+      <button class="btn btn-outline-secondary btn-sm" type="submit"><i class="bi bi-arrow-right-circle"></i> Convertir a Factura Final</button>
+    </form>
+    {% endif %}
+    {% if factura.estado != 'PAGADA' and factura.saldo > 0 %}
+    <a href="{% url 'facturacion:pago' factura.pk %}" class="btn btn-outline-success btn-sm"><i class="bi bi-cash-coin"></i> Registrar pago</a>
+    {% endif %}
+    <form method="post" action="{% url 'facturacion:duplicar' factura.pk %}">
+      {% csrf_token %}
+      <button class="btn btn-outline-secondary btn-sm" type="submit"><i class="bi bi-copy"></i> Duplicar evento</button>
+    </form>
+    {% if factura.estado != 'PAGADA' %}
+    <form method="post" action="{% url 'facturacion:borrar' factura.pk %}"
+          onsubmit="return confirm('¿Eliminar este documento?')">
+      {% csrf_token %}
+      <button class="btn btn-outline-danger btn-sm" type="submit" aria-label="Eliminar documento"><i class="bi bi-trash"></i></button>
+    </form>
+    {% endif %}
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-8">
+    <div class="card mb-3"><div class="card-header">Datos del servicio</div><div class="card-body">
+      <div class="row">
+        <div class="col-md-6"><strong>Cliente:</strong> {{ factura.cliente.nombre }}</div>
+        <div class="col-md-6"><strong>CONCEPTO:</strong> {{ factura.concepto }}</div>
+        <div class="col-md-6"><strong>Lugar:</strong> {{ factura.lugar }}</div>
+        <div class="col-md-6"><strong>Emisión:</strong> {{ factura.fecha_emision|date:"d/m/Y" }}</div>
+        {% if factura.notas %}<div class="col-12 mt-2"><strong>Notas:</strong> {{ factura.notas }}</div>{% endif %}
+      </div>
+    </div></div>
+
+    <div class="card mb-3"><div class="card-header">Detalle por días</div><div class="card-body">
+      <div class="table-responsive"><table class="table tabla-mk">
+        <thead><tr><th>DIAS</th><th>Comensales</th><th>CONCEPTO</th><th class="text-end">PRECIO/COMENSAL</th><th class="text-end">TOTAL</th></tr></thead>
+        <tbody>
+          {% for fecha, lineas in factura.grupos_dias %}
+          {% for l in lineas %}
+          <tr>
+            <td>{% if forloop.first %}{{ fecha|date:"d/m/Y" }}{% endif %}</td>
+            <td>{{ l.comensales }}</td>
+            <td>{{ l.menu.nombre|default:l.concepto_texto|default:"—" }}</td>
+            <td class="text-end">{{ l.precio|xaf }}</td>
+            <td class="text-end">{{ l.total|xaf }}</td>
+          </tr>
+          {% endfor %}
+          <tr class="table-light">
+            <td colspan="4" class="text-end fw-bold">Subtotal día {{ fecha|date:"d/m/Y" }}</td>
+            <td class="text-end fw-bold">{% subtotal_lineas lineas %}</td>
+          </tr>
+          {% endfor %}
+          <tr class="table-secondary">
+            <td colspan="4" class="text-end fw-bold">TOTAL GENERAL</td>
+            <td class="text-end fw-bold fs-5 texto-cafe">{{ factura.total_general|xaf }} {{ empresa.moneda }}</td>
+          </tr>
+        </tbody>
+      </table></div>
+    </div></div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="card mb-3"><div class="card-header">Pagos</div><div class="card-body">
+      <dl class="mb-0">
+        <div class="d-flex justify-content-between"><dt>Total</dt><dd class="mb-0">{{ factura.total_general|xaf }} {{ empresa.moneda }}</dd></div>
+        <div class="d-flex justify-content-between"><dt>Pagado</dt><dd class="mb-0 text-success">{{ factura.total_pagado|xaf }}</dd></div>
+        <div class="d-flex justify-content-between"><dt>Saldo</dt><dd class="mb-0 fw-bold">{{ factura.saldo|xaf }}</dd></div>
+      </dl>
+      {% for p in factura.pagos.all %}
+        <hr class="my-2"><div class="small">{{ p.fecha|date:"d/m/Y" }} · {{ p.metodo }} · {{ p.monto|xaf }} {{ p.referencia }}</div>
+      {% endfor %}
+    </div></div>
+
+    <div class="card mb-3"><div class="card-header">Consumo calculado de insumos</div><div class="card-body">
+      {% if factura.consumos.all %}
+        <a href="{% url 'inventario:consumo_evento' factura.pk %}" class="btn btn-outline-secondary btn-sm mb-2"><i class="bi bi-box-seam"></i> Ver / recalcular consumo</a>
+        <div class="small text-muted">Costo estimado de insumos: <strong>{{ factura.costo_insumos|xaf }} {{ empresa.moneda }}</strong></div>
+      {% else %}
+        <div class="small text-muted">Sin consumo calculado. Añada líneas con menús que tengan receta y guarde.</div>
+      {% endif %}
+    </div></div>
+
+    {% if factura.nominas_evento.all %}
+    <div class="card"><div class="card-header">Nóminas por evento</div><div class="card-body">
+      {% for n in factura.nominas_evento.all %}
+        <div class="d-flex justify-content-between align-items-center mb-1">
+          <span class="small">Planilla #{{ n.pk }} · {{ n.total_pagar|xaf }}</span>
+          <a class="btn btn-sm btn-outline-secondary" href="{% url 'personal:nomina_evento_pdf' n.pk %}"><i class="bi bi-filetype-pdf"></i></a>
+        </div>
+      {% endfor %}
+    </div></div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

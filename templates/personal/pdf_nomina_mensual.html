@@ -1,0 +1,54 @@
+{% load static xaf_tags %}<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Nómina mensual</title>
+  <link rel="stylesheet" href="static/css/pdf.css">
+</head>
+<body>
+{% include "partials/pdf_cabecera.html" with documento="NÓMINA MENSUAL" subtitulo="Restaurante"|add:" · "|add:nomina.get_mes_nombre|add:" "|add:nomina.anio %}
+<h3 class="seccion">NÓMINA MENSUAL FIJA — {{ nomina.get_mes_nombre|upper }} {{ nomina.anio }}</h3>
+<table class="tabla-datos" width="100%">
+  <thead>
+    <tr>
+      <th width="42%">EMPLEADO</th>
+      <th width="30%">BASE / BONOS / DEDUCCIONES</th>
+      <th class="num" width="16%">NETO A PAGAR</th>
+      <th width="12%">FIRMA</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for l in lineas %}
+    <tr>
+      <td width="42%"><strong>{{ l.empleado.nombre }}</strong><br>
+        <span class="empleado-detalle">{{ l.empleado.cargo_mostrar }}{% if l.empleado.cedula %} · {{ l.empleado.cedula }}{% endif %}</span>
+      </td>
+      <td width="30%">
+        Salario base: {{ l.salario_base|xaf }}<br>
+        Bonos: {{ l.bonos|xaf }}<br>
+        Deducciones: {{ l.deducciones|xaf }}
+      </td>
+      <td class="num" width="16%"><strong>{{ l.neto|xaf }}</strong></td>
+      <td class="firma-casilla" width="12%"></td>
+    </tr>
+    {% endfor %}
+    <tr class="subtotal">
+      <td width="42%"></td>
+      <td width="30%" style="text-align:right">TOTAL NETO DEL MES</td>
+      <td class="num" width="16%">{{ total_neto|xaf }} {{ empresa.moneda }}</td>
+      <td width="12%"></td>
+    </tr>
+  </tbody>
+</table>
+{% if nomina.notas %}<p class="letras" style="font-style:normal">Notas: {{ nomina.notas }}</p>{% endif %}
+
+<table class="pie-firma"><tr>
+  <td class="bloque"><div class="linea">Elaborado por (RRHH)</div></td>
+  <td class="bloque">
+    {% if empresa.firma %}<img class="firma-img" src="{{ empresa.firma|b64img }}" alt="">{% endif %}
+    {% if empresa.sello %}<img class="sello-img" src="{{ empresa.sello|b64img }}" alt="">{% endif %}
+    <div class="linea">Aprobado por — Gerencia</div>
+  </td>
+</tr></table>
+</body>
+</html>

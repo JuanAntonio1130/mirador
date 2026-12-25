@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block contenido %}
+<h3 class="texto-cafe"><i class="bi bi-pencil-square texto-dorado"></i>
+  {% if objeto %}Editar N° {{ objeto.numero|stringformat:"03d" }}{% else %}Nueva proforma / factura{% endif %}</h3>
+<form method="post">
+  {% csrf_token %}
+  <div class="card mb-3"><div class="card-header">Datos del evento</div><div class="card-body">
+    <div class="row g-3">
+      <div class="col-md-5"><label class="form-label">Cliente *</label>{{ form.cliente }} {{ form.cliente.errors }}</div>
+      <div class="col-md-7"><label class="form-label">Concepto del evento *</label>{{ form.concepto }} {{ form.concepto.errors }}</div>
+      <div class="col-md-4"><label class="form-label">Lugar</label>{{ form.lugar }}</div>
+      <div class="col-md-4"><label class="form-label">Fecha de emisión</label>{{ form.fecha_emision }}</div>
+      <div class="col-md-4"><label class="form-label">Estado</label>{{ form.estado }}</div>
+      <div class="col-12"><label class="form-label">Notas</label>{{ form.notas }}</div>
+    </div>
+    {{ form.non_field_errors }}
+  </div></div>
+
+  <div class="card mb-3"><div class="card-header d-flex justify-content-between align-items-center">
+      <span>Líneas del servicio (día × concepto)</span>
+      <button type="button" class="btn btn-sm btn-dorado" id="mk-add-linea"><i class="bi bi-plus-lg"></i> Añadir línea</button>
+    </div><div class="card-body">
+    <div class="table-responsive"><table class="table table-sm tabla-mk mk-fila-formset">
+      <thead><tr><th style="width:150px">DÍA</th><th style="width:110px">Comensales</th><th style="min-width:220px">CONCEPTO (menú)</th><th style="min-width:160px">Concepto libre</th><th style="width:140px">PRECIO/COMENSAL</th><th class="text-end" style="width:40px"></th></tr></thead>
+      <tbody id="lineas-tbody">
+        {% for f in formset %}{% include "facturacion/_linea.html" with f=f formset=formset %}{% endfor %}
+      </tbody>
+    </table></div>
+    <template id="fila-plantilla">{% include "facturacion/_linea.html" with f=formset.empty_form prefijo="__prefix__" %}</template>
+    {{ formset.management_form }}
+    <div class="small text-muted">Al elegir un menú se rellena el precio sugerido automáticamente. El «concepto libre» solo se usa si el concepto no tiene receta (no genera consumo).</div>
+    {{ formset.non_form_errors }}
+  </div></div>
+  <button class="btn btn-cafe"><i class="bi bi-save"></i> Guardar (calcula el consumo de insumos)</button>
+  {% if objeto %}<a class="btn btn-outline-secondary" href="{% url 'facturacion:detalle' objeto.pk %}">Cancelar</a>
+  {% else %}<a class="btn btn-outline-secondary" href="{% url 'facturacion:lista' %}">Cancelar</a>{% endif %}
+</form>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const PRECIOS = {
+  {% for m in menus_json %}"{{ m.0 }}": "{{ m.1 }}"{% if not forloop.last %}, {% endif %}{% endfor %}
+};
+function precioDe(menuId){ return PRECIOS[String(menuId)] || ''; }
+
+document.addEventListener('click', function (e) {
+  if (e.target.closest('.mk-eliminar-fila')) {
+    e.preventDefault();
+    const fila = e.target.closest('tr');
+    const chk = fila.querySelector('input[type=checkbox][name$=DELETE]');
+    if (chk) { chk.checked = true; fila.style.display = 'none'; }
+    else { fila.remove(); actualizarContador(); }
+  }
+});
+document.addEventListener('change', function (e) {
+  const sel = e.target.closest('.menu-select');
+  if (sel) {
+    const fila = sel.closest('tr');
+    const precio = fila.querySelector('input[name$=precio]');
+    if (precio) precio.value = precioDe(sel.value);
+  }
+});
+document.getElementById('mk-add-linea').addEventListener('click', function () {
+  const tpl = document.getElementById('fila-plantilla');
+  const total = parseInt(document.querySelector('[name=lineas-TOTAL_FORMS]').value);
+  let html = tpl.innerHTML.replaceAll('__prefix__', total);
+  document.getElementById('lineas-tbody').insertAdjacentHTML('beforeend', html);
+  document.querySelector('[name=lineas-TOTAL_FORMS]').value = total + 1;
+});
+function actualizarContador(){ /* solo borra filas nuevas no guardadas */ }
+</script>
+{% endblock %}

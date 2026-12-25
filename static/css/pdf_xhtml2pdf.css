@@ -1,0 +1,192 @@
+@page {
+  size: A4;
+  margin: 12mm 10mm 18mm 10mm;
+}
+
+body {
+  font-family: MiradorSans, sans-serif;
+  font-size: 9pt;
+  color: #2b2b2b;
+}
+
+table.cabecera,
+table.tabla-info,
+table.tabla-datos,
+table.tabla-totales,
+table.pie-firma {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.cabecera td,
+.pie-firma td {
+  border: 0;
+  padding: 1mm;
+  vertical-align: top;
+}
+
+.cabecera .logo-celda {
+  width: 42mm;
+}
+
+.cabecera .datos {
+  width: 76mm;
+  padding-top: 2mm;
+}
+
+.cabecera .doc-titulo {
+  width: 58mm;
+  text-align: right;
+}
+
+.logo-empresa {
+  width: 40mm;
+}
+
+.logo-empresa.grande {
+  width: 52mm;
+}
+
+.datos h2 {
+  margin: 0;
+  color: #4e342e;
+  font-size: 12pt;
+}
+
+.datos p {
+  margin: 1mm 0;
+  color: #6d5c50;
+  font-size: 8pt;
+}
+
+.doc-titulo h1 {
+  margin: 0;
+  color: #4e342e;
+  font-size: 16pt;
+}
+
+.doc-titulo .numero {
+  color: #c9a227;
+  font-size: 12pt;
+  font-weight: bold;
+}
+
+.regla-dorada {
+  border: 0;
+  border-top: 1.5pt solid #c9a227;
+  margin: 4mm 0;
+}
+
+h3.seccion {
+  color: #4e342e;
+  font-size: 10pt;
+  margin: 4mm 0 2mm;
+}
+
+table.tabla-info td {
+  border: 0.6pt solid #d8cdbd;
+  padding: 2mm;
+}
+
+table.tabla-info td.etiqueta {
+  width: 38%;
+  background-color: #f5efe2;
+  color: #4e342e;
+  font-weight: bold;
+}
+
+table.tabla-datos th {
+  background-color: #4e342e;
+  color: #f5e9d7;
+  padding: 0.5mm;
+  font-size: 6.5pt;
+  text-align: left;
+}
+
+table.tabla-datos td {
+  border-bottom: 0.5pt solid #e2d9c8;
+  padding: 0.5mm;
+  font-size: 7pt;
+}
+
+table.tabla-datos td strong {
+  font-size: 6pt;
+}
+
+.empleado-detalle {
+  color: #6d5c50;
+  font-size: 6.5pt;
+}
+
+table.tabla-datos td.num,
+table.tabla-datos th.num {
+  text-align: right;
+}
+
+table.tabla-datos tr.subtotal td,
+table.tabla-totales tr.total-final td {
+  background-color: #efe6d4;
+  color: #4e342e;
+  font-weight: bold;
+}
+
+table.tabla-datos td.firma-casilla {
+  width: 34mm;
+  height: 14mm;
+  border: 0.8pt solid #b9a88f;
+}
+
+table.tabla-totales {
+  margin-top: 2.5mm;
+}
+
+table.tabla-totales td {
+  padding: 1.8mm 3mm;
+}
+
+table.tabla-totales td.texto {
+  text-align: right;
+  font-weight: bold;
+}
+
+table.pie-firma {
+  margin-top: 14mm;
+}
+
+.pie-firma td.bloque {
+  width: 50%;
+  padding: 0 6mm;
+  text-align: center;
+  vertical-align: bottom;
+}
+
+.pie-firma .linea {
+  border-top: 0.7pt solid #7a6a58;
+  margin-top: 16mm;
+  padding-top: 1.5mm;
+  font-size: 8pt;
+  color: #4e342e;
+}
+
+.firma-img {
+  max-width: 38mm;
+  max-height: 18mm;
+}
+
+.sello-img {
+  max-width: 30mm;
+  max-height: 26mm;
+}
+
+.letras {
+  color: #6d5c50;
+  font-size: 8pt;
+  margin: 2mm 0 5mm;
+}
+
+.resumen-caja {
+  border: 0.8pt solid #c9a227;
+  background-color: #fdf9ee;
+  padding: 3mm;
+  margin-bottom: 5mm;
+}

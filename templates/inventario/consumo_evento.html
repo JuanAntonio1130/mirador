@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% load xaf_tags %}
+{% block contenido %}
+<div class="d-flex align-items-center gap-2 mb-3">
+  <h3 class="texto-cafe mb-0"><i class="bi bi-box-seam texto-dorado"></i> Consumo calculado —
+    Factura N° {{ factura.numero|stringformat:"03d" }} ({{ factura.cliente.nombre }})</h3>
+  <form class="ms-auto" method="post" action="{% url 'inventario:consumo_evento' factura.pk %}">
+    {% csrf_token %}
+    <button class="btn btn-cafe btn-sm" type="submit"><i class="bi bi-arrow-repeat"></i> Recalcular con recetas actuales</button>
+  </form>
+  <a class="btn btn-outline-secondary btn-sm" href="{% url 'facturacion:detalle' factura.pk %}">Volver a la factura</a>
+</div>
+<div class="card"><div class="card-body">
+  <div class="table-responsive"><table class="table tabla-mk">
+    <thead><tr><th>Insumo</th><th>Categoría</th><th class="text-end">Cantidad total</th><th class="text-end">Costo estimado</th></tr></thead>
+    <tbody>
+      {% for c in consumos %}
+      <tr>
+        <td class="fw-bold">{{ c.insumo.nombre }}</td>
+        <td>{{ c.insumo.get_categoria_display }}</td>
+        <td class="text-end">{{ c.cantidad|floatformat:3 }} {{ c.insumo.unidad }}</td>
+        <td class="text-end">{{ c.costo|xaf }} {{ empresa.moneda }}</td>
+      </tr>
+      {% empty %}<tr><td colspan="4" class="text-center text-muted py-3">Sin consumo calculado. Verifique que las líneas usan menús con receta.</td></tr>{% endfor %}
+    </tbody>
+    {% if total_costo %}
+    <tfoot><tr><th colspan="3" class="text-end">Costo total estimado del evento</th><th class="text-end">{{ total_costo|xaf }} {{ empresa.moneda }}</th></tr></tfoot>
+    {% endif %}
+  </table></div>
+  <div class="small text-muted">Fórmula: cantidad por comensal de la receta × comensales × días (líneas del evento).</div>
+</div></div>
+{% endblock %}

@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block contenido %}
+<h3 class="texto-cafe"><i class="bi bi-shield-lock texto-dorado"></i> Usuarios y roles</h3>
+<p class="text-muted">Cree usuarios y asigne sus permisos por rol. El usuario <strong>Juan Antonio</strong> es el superusuario (root) y puede gestionar a todos los demás.</p>
+<div class="card"><div class="card-body">
+  <a href="{% url 'core:usuario_nuevo' %}" class="btn btn-cafe btn-sm mb-3"><i class="bi bi-person-plus"></i> Nuevo usuario</a>
+  <div class="table-responsive"><table class="table tabla-mk table-hover align-middle">
+    <thead><tr><th>Usuario</th><th>Nombre</th><th>Roles</th><th>Estado</th><th></th></tr></thead>
+    <tbody>
+      {% for u in usuarios %}
+      <tr>
+        <td class="fw-bold">{{ u.username }} {% if u.is_superuser %}<span class="badge bg-dark">root</span>{% endif %}</td>
+        <td>{{ u.get_full_name|default:"—" }}</td>
+        <td>{% for g in u.groups.all %}<span class="badge text-bg-light border me-1">{{ g.name }}</span>{% empty %}<span class="text-muted small">sin rol</span>{% endfor %}</td>
+        <td>{% if u.is_active %}<span class="badge bg-success">Activo</span>{% else %}<span class="badge bg-secondary">Inactivo</span>{% endif %}</td>
+        <td class="text-end">
+          <a class="btn btn-sm btn-outline-secondary" href="{% url 'core:usuario_editar' u.pk %}"><i class="bi bi-pencil"></i></a>
+          {% if u != request.user %}
+            <form class="d-inline" method="post" action="{% url 'core:usuario_borrar' u.pk %}"
+                  onsubmit="return confirm('¿Desactivar este usuario?')">
+              {% csrf_token %}
+              <button class="btn btn-sm btn-outline-danger" type="submit"
+                      aria-label="Desactivar usuario"><i class="bi bi-person-dash"></i></button>
+            </form>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table></div>
+</div></div>
+{% endblock %}

@@ -1,0 +1,13 @@
+{% load xaf_tags %}
+<tr {% if f.instance.pk %}data-pk="{{ f.instance.pk }}"{% endif %}>
+  <td>{% for hidden in f.hidden_fields %}{{ hidden }}{% endfor %}{{ f.fecha }} {{ f.fecha.errors }}</td>
+  <td>{{ f.comensales }} {{ f.comensales.errors }}</td>
+  <td>{{ f.menu }} {{ f.menu.errors }}</td>
+  <td>{{ f.concepto_texto }}</td>
+  <td>{{ f.precio }} {{ f.precio.errors }}</td>
+  <td class="text-end">
+    {{ f.DELETE }}
+    <button type="button" class="btn btn-sm btn-outline-danger mk-eliminar-fila" title="Quitar"><i class="bi bi-x-lg"></i></button>
+    {% if f.instance.pk and f.instance.total %}<div class="small text-muted">{{ f.instance.total|xaf }}</div>{% endif %}
+  </td>
+</tr>

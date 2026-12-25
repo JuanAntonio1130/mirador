@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+.secret-key
+
+# Datos locales y archivos generados
+data/
+staticfiles/
+*.log
+*.sqlite3
+*.db
+
+# Sistema
+.DS_Store

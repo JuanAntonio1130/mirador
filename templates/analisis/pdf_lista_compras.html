@@ -1,0 +1,50 @@
+{% load static xaf_tags %}<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Lista de compras</title>
+  <link rel="stylesheet" href="static/css/pdf.css">
+</head>
+<body>
+{% include "partials/pdf_cabecera.html" with documento="LISTA DE COMPRAS" subtitulo="Estimación de evento" %}
+<div class="resumen-caja">
+  <strong>Comensales:</strong> {{ resultado.comensales }} &nbsp;·&nbsp;
+  <strong>Días:</strong> {{ resultado.dias }} &nbsp;·&nbsp;
+  <strong>Menús:</strong> {{ menus_nombres }}{% if fecha %} &nbsp;·&nbsp; <strong>Inicio:</strong> {{ fecha|date:"d/m/Y" }}{% endif %}<br>
+  <strong>Costo total estimado:</strong> {{ resultado.costo_total|xaf }} {{ empresa.moneda }} &nbsp;·&nbsp;
+  <strong>Costo por comensal/día:</strong> {{ resultado.costo_por_comensal|xaf }} &nbsp;·&nbsp;
+  <strong>Precio sugerido/comensal/día:</strong> {{ resultado.precio_sugerido|xaf }} {{ empresa.moneda }}
+</div>
+
+{% for categoria, insumos in por_categoria %}
+<h3 class="seccion">{{ categoria }}</h3>
+<table class="tabla-datos">
+  <thead><tr><th>INSUMO</th><th class="num">CANTIDAD</th><th style="width:22mm">UNIDAD</th>
+    <th class="num">COSTO UNIT.</th><th class="num">COSTO TOTAL</th><th style="width:26mm">COMPRADO ✓</th></tr></thead>
+  <tbody>
+    {% for i in insumos %}
+    <tr>
+      <td><strong>{{ i.nombre }}</strong></td>
+      <td class="num">{{ i.cantidad|floatformat:2 }}</td>
+      <td>{{ i.unidad }}</td>
+      <td class="num">{{ i.costo_unitario|xaf }}</td>
+      <td class="num">{{ i.costo|xaf }}</td>
+      <td></td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endfor %}
+
+<table class="tabla-totales">
+  <tr class="total-final">
+    <td class="texto">COSTO TOTAL ESTIMADO DE LA COMPRA</td>
+    <td class="num"><span class="grande">{{ resultado.costo_total|xaf }} {{ empresa.moneda }}</span></td>
+  </tr>
+</table>
+<table class="pie-firma"><tr>
+  <td class="bloque"><div class="linea">Revisado por — Cocina</div></td>
+  <td class="bloque"><div class="linea">Aprobado por — Gerencia</div></td>
+</tr></table>
+</body>
+</html>

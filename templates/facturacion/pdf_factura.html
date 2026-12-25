@@ -1,0 +1,71 @@
+{% load static xaf_tags %}<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>{{ documento }} {{ factura.numero }}</title>
+  <link rel="stylesheet" href="static/css/pdf.css">
+</head>
+<body>
+{% include "partials/pdf_cabecera.html" with documento=documento numero_doc="N° "|add:factura.numero03 estado_doc=factura.titulo_estado es_proforma=es_proforma %}
+
+<h3 class="seccion">DATOS DEL SERVICIO</h3>
+<table class="tabla-info">
+  <tr><td class="etiqueta">Cliente</td><td><strong>{{ factura.cliente.nombre }}</strong>{% if factura.cliente.nif %} · {{ factura.cliente.nif }}{% endif %}</td></tr>
+  <tr><td class="etiqueta">CONCEPTO</td><td><strong>{{ factura.concepto }}</strong></td></tr>
+  <tr><td class="etiqueta">Lugar</td><td>{{ factura.lugar }}</td></tr>
+  <tr><td class="etiqueta">Fecha de emisión</td><td>{{ factura.fecha_emision|date:"d/m/Y" }}</td></tr>
+</table>
+
+<h3 class="seccion">DETALLE POR DÍAS Y CONCEPTOS</h3>
+<table class="tabla-datos">
+  <thead>
+    <tr>
+      <th style="width:22mm">DIAS</th>
+      <th class="num" style="width:20mm">Comensales</th>
+      <th>CONCEPTO</th>
+      <th class="num" style="width:28mm">PRECIO/COMENSAL</th>
+      <th class="num" style="width:28mm">TOTAL</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for grupo_fecha, lineas in grupos %}
+      {% for l in lineas %}
+      <tr>
+        <td>{% if forloop.first %}{{ grupo_fecha|date:"d/m/Y" }}{% endif %}</td>
+        <td class="num">{{ l.comensales }}</td>
+        <td>{{ l.menu.nombre|default:l.concepto_texto|default:"—" }}</td>
+        <td class="num">{{ l.precio|xaf }}</td>
+        <td class="num">{{ l.total|xaf }}</td>
+      </tr>
+      {% endfor %}
+      <tr class="subtotal">
+        <td colspan="4" style="text-align:right">Subtotal día {{ grupo_fecha|date:"d/m/Y" }}</td>
+        <td class="num">{{ subtotales|index:forloop.counter0|xaf }}</td>
+      </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<table class="tabla-totales">
+  <tr class="total-final">
+    <td class="texto">TOTAL GENERAL ({{ factura.comensales_por_dia }} comensales × {{ factura.num_dias }} día{% if factura.num_dias != 1 %}s{% endif %})</td>
+    <td class="num"><span class="grande">{{ total_general|xaf }} {{ empresa.moneda }}</span></td>
+  </tr>
+</table>
+<p class="letras">Importe en letras: {{ importe_letras }}.</p>
+
+{% if factura.notas %}<p class="letras" style="font-style:normal">Notas: {{ factura.notas }}</p>{% endif %}
+
+<table class="pie-firma"><tr>
+  <td class="bloque">
+    <div class="linea">Bata, a {{ factura.fecha_emision|date:"j \d\e F \d\e Y" }}</div>
+    <div style="font-size:8pt;color:#8d7a68;margin-top:1mm">Elaborado por {{ empresa.nombre_comercial }}</div>
+  </td>
+  <td class="bloque">
+    {% if empresa.firma %}<img class="firma-img" src="{{ empresa.firma|b64img }}" alt="">{% endif %}
+    {% if empresa.sello %}<img class="sello-img" src="{{ empresa.sello|b64img }}" alt="">{% endif %}
+    <div class="linea">Firma y sello</div>
+  </td>
+</tr></table>
+</body>
+</html>

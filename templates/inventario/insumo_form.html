@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block contenido %}
+<h3 class="texto-cafe"><i class="bi bi-box texto-dorado"></i> {% if objeto %}Editar insumo{% else %}Nuevo insumo{% endif %}</h3>
+<div class="card" style="max-width:560px"><div class="card-body">
+  <form method="post">{% csrf_token %}
+    <div class="row g-3">
+      <div class="col-md-8"><label class="form-label">{{ form.nombre.label }}</label>{{ form.nombre }} {{ form.nombre.errors }}</div>
+      <div class="col-md-4"><label class="form-label">{{ form.categoria.label }}</label>{{ form.categoria }}</div>
+      <div class="col-md-4"><label class="form-label">{{ form.unidad.label }}</label>{{ form.unidad }}</div>
+      <div class="col-md-4"><label class="form-label">{{ form.costo_unitario.label }}</label>{{ form.costo_unitario }} {{ form.costo_unitario.errors }}</div>
+      <div class="col-md-4">{{ form.activo }} {{ form.activo.label_tag }}</div>
+    </div>
+    {{ form.non_field_errors }}
+    <button class="btn btn-cafe mt-3"><i class="bi bi-save"></i> Guardar</button>
+    <a href="{% url 'inventario:insumos' %}" class="btn btn-outline-secondary mt-3">Cancelar</a>
+  </form>
+</div></div>
+{% endblock %}

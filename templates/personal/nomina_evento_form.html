@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block contenido %}
+<h3 class="texto-cafe"><i class="bi bi-cash-coin texto-dorado"></i>
+  {% if objeto %}Editar planilla por evento{% else %}Nueva planilla por evento{% endif %}</h3>
+<form method="post">{% csrf_token %}
+  <div class="card mb-3"><div class="card-body">
+    <div class="row g-3">
+      <div class="col-md-6"><label class="form-label">{{ form.factura.label }} *</label>{{ form.factura }} {{ form.factura.errors }}
+        <div class="form-text">Seleccione la proforma/factura del evento de catering.</div></div>
+      <div class="col-md-3"><label class="form-label">{{ form.fecha.label }}</label>{{ form.fecha }} {{ form.fecha.errors }}</div>
+      <div class="col-12"><label class="form-label">{{ form.notas.label }}</label>{{ form.notas }} {{ form.notas.errors }}</div>
+    </div>
+    {{ form.non_field_errors }}
+  </div></div>
+  <div class="card mb-3"><div class="card-header d-flex justify-content-between align-items-center">
+      <span>Trabajadores del evento</span>
+      <button type="button" class="btn btn-sm btn-dorado" id="mk-add-trabajador"><i class="bi bi-plus-lg"></i> Añadir trabajador</button>
+    </div><div class="card-body">
+    <div class="table-responsive"><table class="table table-sm mk-fila-formset">
+      <thead><tr><th style="min-width:220px">Empleado</th><th style="min-width:180px">Rol en el evento</th><th style="width:130px">Días (0.5 = medio)</th><th style="width:150px">Tarifa/día</th><th class="text-end" style="width:40px"></th></tr></thead>
+      <tbody id="lineas-tbody">
+        {% for f in formset %}
+        <tr><td>{% for hidden in f.hidden_fields %}{{ hidden }}{% endfor %}{{ f.empleado }}{{ f.empleado.errors }}</td>
+          <td>{{ f.rol }}{{ f.rol.errors }}</td>
+          <td>{{ f.dias }}{{ f.dias.errors }}</td>
+          <td>{{ f.tarifa_dia }}{{ f.tarifa_dia.errors }}</td>
+          <td class="text-end">{{ f.DELETE }}<button type="button" class="btn btn-sm btn-outline-danger mk-eliminar-fila"><i class="bi bi-x-lg"></i></button></td></tr>
+        {% endfor %}
+      </tbody>
+    </table></div>
+    <template id="fila-plantilla">
+      <tr><td>{% for hidden in formset.empty_form.hidden_fields %}{{ hidden }}{% endfor %}{{ formset.empty_form.empleado }}</td><td>{{ formset.empty_form.rol }}</td>
+        <td>{{ formset.empty_form.dias }}</td><td>{{ formset.empty_form.tarifa_dia }}</td>
+        <td class="text-end">{{ formset.empty_form.DELETE }}<button type="button" class="btn btn-sm btn-outline-danger mk-eliminar-fila"><i class="bi bi-x-lg"></i></button></td></tr>
+    </template>
+    {{ formset.management_form }}
+    {{ formset.non_form_errors }}
+    <div class="small text-muted">La tarifa/día se rellena a mano; puede copiar la tarifa habitual del empleado.</div>
+  </div></div>
+  <button class="btn btn-cafe"><i class="bi bi-save"></i> Guardar</button>
+  <a href="{% url 'personal:nominas_evento' %}" class="btn btn-outline-secondary">Cancelar</a>
+</form>
+{% endblock %}
+{% block scripts %}
+{{ tarifas_empleados|json_script:"tarifas-empleados-data" }}
+<script>
+document.addEventListener('click', function (e) {
+  if (e.target.closest('.mk-eliminar-fila')) {
+    e.preventDefault();
+    const fila = e.target.closest('tr');
+    const chk = fila.querySelector('input[type=checkbox][name$=DELETE]');
+    if (chk) { chk.checked = true; fila.style.display = 'none'; }
+  }
+});
+const tarifasEmpleados = JSON.parse(
+  document.getElementById('tarifas-empleados-data').textContent
+);
+document.addEventListener('change', function (e) {
+  if (!e.target.matches('select[name$="-empleado"]')) return;
+  const fila = e.target.closest('tr');
+  const campoTarifa = fila.querySelector('input[name$="-tarifa_dia"]');
+  const tarifa = tarifasEmpleados[e.target.value];
+  if (campoTarifa && tarifa !== undefined) campoTarifa.value = tarifa;
+});
+document.getElementById('mk-add-trabajador').addEventListener('click', function () {
+  const total = parseInt(document.querySelector('[name=lineas-TOTAL_FORMS]').value);
+  let html = document.getElementById('fila-plantilla').innerHTML.replaceAll('__prefix__', total);
+  document.getElementById('lineas-tbody').insertAdjacentHTML('beforeend', html);
+  document.querySelector('[name=lineas-TOTAL_FORMS]').value = total + 1;
+});
+</script>
+{% endblock %}

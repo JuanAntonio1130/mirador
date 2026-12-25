@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block contenido %}
+<h3 class="texto-cafe"><i class="bi bi-people texto-dorado"></i> Clientes</h3>
+<div class="card"><div class="card-body">
+  <div class="d-flex gap-2 mb-3 flex-wrap">
+    <a href="{% url 'clientes:crear' %}" class="btn btn-cafe btn-sm"><i class="bi bi-plus-lg"></i> Nuevo cliente</a>
+    <form class="ms-auto d-flex gap-2" hx-get="{% url 'clientes:lista' %}" hx-target="#tabla-clientes" hx-trigger="input changed delay:300ms, search" hx-include="this">
+      <input class="form-control form-control-sm" type="search" name="q" value="{{ q }}" placeholder="Buscar por nombre o NIF…">
+    </form>
+  </div>
+  <div id="tabla-clientes">
+    {% include "clientes/_tabla.html" %}
+  </div>
+</div></div>
+{% endblock %}

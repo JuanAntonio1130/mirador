@@ -1,0 +1,25 @@
+{% load xaf_tags %}
+<div class="table-responsive"><table class="table tabla-mk table-hover align-middle">
+  <thead><tr><th>Nombre</th><th>Cédula</th><th>Cargo</th><th class="text-end">Salario base</th><th class="text-end">Tarifa/día catering</th><th>Teléfono</th><th>Estado</th><th></th></tr></thead>
+  <tbody>
+    {% for e in empleados %}
+    <tr>
+      <td class="fw-bold">{{ e.nombre }}</td>
+      <td>{{ e.cedula|default:"—" }}</td>
+      <td>{{ e.cargo_mostrar }}</td>
+      <td class="text-end">{{ e.salario_base|xaf }}</td>
+      <td class="text-end">{{ e.tarifa_dia|xaf }}</td>
+      <td>{{ e.telefono|default:"—" }}</td>
+      <td>{% if e.activo %}<span class="badge bg-success">Activo</span>{% else %}<span class="badge bg-secondary">Inactivo</span>{% endif %}</td>
+      <td class="text-end">
+        <a class="btn btn-sm btn-outline-secondary" href="{% url 'personal:empleado_editar' e.pk %}" aria-label="Editar empleado"><i class="bi bi-pencil"></i></a>
+        <form class="d-inline" method="post" action="{% url 'personal:empleado_eliminar' e.pk %}"
+              onsubmit="return confirm('¿Eliminar este empleado? No se podrá borrar si ya aparece en una nómina.')">
+          {% csrf_token %}
+          <button class="btn btn-sm btn-outline-danger" type="submit" aria-label="Eliminar empleado"><i class="bi bi-trash"></i></button>
+        </form>
+      </td>
+    </tr>
+    {% empty %}<tr><td colspan="8" class="text-center text-muted py-3">Sin empleados{% if q %} para "{{ q }}"{% endif %}.</td></tr>{% endfor %}
+  </tbody>
+</table></div>

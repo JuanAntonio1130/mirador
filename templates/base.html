@@ -1,0 +1,102 @@
+{% load static xaf_tags %}<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}{{ empresa.nombre_comercial }}{% endblock %}</title>
+  <link rel="icon" href="{% static 'img/favicon.png' %}">
+  <link rel="stylesheet" href="{% static 'vendor/bootstrap/bootstrap.min.css' %}">
+  <link rel="stylesheet" href="{% static 'vendor/bootstrap-icons/css/bootstrap-icons.min.css' %}">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  <script src="{% static 'vendor/htmx/htmx.min.js' %}" defer></script>
+  <script src="{% static 'vendor/chartjs/chart.umd.min.js' %}" defer></script>
+</head>
+<body>
+{% if request.user.is_authenticated %}
+  <aside class="mk-sidebar d-flex flex-column">
+    <div class="mk-logo">
+      <a href="{% url 'core:inicio' %}">
+        {% if empresa.logo %}<img src="{{ empresa.logo.url }}" alt="Logo">{% else %}
+          <img src="{% static 'img/logo_default.png' %}" alt="Logo">{% endif %}
+      </a>
+      <div class="mk-logo-sub small text-center mt-1" style="color:#c9a227">
+        Gestión de Restaurante y Catering
+      </div>
+    </div>
+    <nav class="nav flex-column flex-fill">
+      <div class="nav-seccion">Principal</div>
+      <a class="nav-link {% if request.resolver_match.app_name == 'analisis' and request.resolver_match.url_name == 'dashboard' %}active{% endif %}"
+         href="{% url 'analisis:dashboard' %}"><i class="bi bi-speedometer2"></i><span>Dashboard</span></a>
+      {% if es_admin or 'Cajero/Facturación' in grupos %}
+      <div class="nav-seccion">Facturación</div>
+      <a class="nav-link {% if request.resolver_match.app_name == 'facturacion' %}active{% endif %}"
+         href="{% url 'facturacion:lista' %}"><i class="bi bi-receipt"></i><span>Facturas / Proformas</span></a>
+      <a class="nav-link {% if request.resolver_match.app_name == 'clientes' %}active{% endif %}"
+         href="{% url 'clientes:lista' %}"><i class="bi bi-people"></i><span>Clientes</span></a>
+      {% endif %}
+      {% if es_admin or 'Cocina/Inventario' in grupos %}
+      <div class="nav-seccion">Producción</div>
+      <a class="nav-link {% if request.resolver_match.app_name == 'inventario' %}active{% endif %}"
+         href="{% url 'inventario:insumos' %}"><i class="bi bi-box-seam"></i><span>Insumos y Menús</span></a>
+      {% endif %}
+      <a class="nav-link {% if request.resolver_match.app_name == 'analisis' and request.resolver_match.url_name == 'estimador' %}active{% endif %}"
+         href="{% url 'analisis:estimador' %}"><i class="bi bi-calculator"></i><span>Estimaciones</span></a>
+      {% if es_admin or 'RRHH/Nómina' in grupos %}
+      <div class="nav-seccion">Personal</div>
+      <a class="nav-link {% if request.resolver_match.app_name == 'personal' %}active{% endif %}"
+         href="{% url 'personal:empleados' %}"><i class="bi bi-person-badge"></i><span>Empleados y Nóminas</span></a>
+      {% endif %}
+      <div class="nav-seccion">Informes</div>
+      <a class="nav-link {% if request.resolver_match.app_name == 'reportes' %}active{% endif %}"
+         href="{% url 'reportes:menu' %}"><i class="bi bi-file-earmark-bar-graph"></i><span>Reportes PDF/CSV</span></a>
+    </nav>
+    <div class="p-3 small" style="color:#b59b7d">
+      {{ empresa.nombre_comercial }}<br>{{ empresa.ubicacion }} · {{ empresa.telefono }}
+    </div>
+  </aside>
+
+  <div class="mk-contenido">
+    <header class="mk-topbar">
+      <span class="mk-marca"><i class="bi bi-egg-fried texto-dorado me-2"></i>{{ empresa.nombre_comercial }}</span>
+      <div class="ms-auto d-flex align-items-center gap-3">
+        <span class="text-muted small d-none d-md-inline">{{ request.user.get_full_name|default:request.user.username }}</span>
+        <div class="dropdown">
+          <button class="btn btn-sm btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown">
+            <i class="bi bi-person-circle"></i>
+          </button>
+          <ul class="dropdown-menu dropdown-menu-end">
+            <li><a class="dropdown-item" href="{% url 'core:cambiar_password' %}"><i class="bi bi-key"></i> Cambiar contraseña</a></li>
+            {% if es_admin %}
+            <li><a class="dropdown-item" href="{% url 'core:empresa' %}"><i class="bi bi-gear"></i> Configuración de empresa</a></li>
+            <li><a class="dropdown-item" href="{% url 'core:usuarios' %}"><i class="bi bi-shield-lock"></i> Usuarios y roles</a></li>
+            <li><a class="dropdown-item" href="{% url 'core:respaldo' %}"><i class="bi bi-database-down"></i> Respaldo (SQLite + archivos)</a></li>
+            <li><hr class="dropdown-divider"></li>
+            <li><a class="dropdown-item" href="{% url 'admin:index' %}"><i class="bi bi-sliders"></i> Administración avanzada</a></li>
+            {% endif %}
+            <li><hr class="dropdown-divider"></li>
+            <li><a class="dropdown-item" href="{% url 'core:logout' %}"><i class="bi bi-box-arrow-right"></i> Cerrar sesión</a></li>
+          </ul>
+        </div>
+      </div>
+    </header>
+    <main class="mk-cuerpo">
+      {% if messages %}
+        {% for m in messages %}
+          <div class="alert {% if m.tags == 'success' %}alert-success{% elif m.tags == 'error' %}alert-danger{% elif m.tags == 'warning' %}alert-warning{% else %}alert-info{% endif %} alert-dismissible fade show" role="alert">
+            {{ m }}<button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+          </div>
+        {% endfor %}
+      {% endif %}
+      {% block contenido %}{% endblock %}
+    </main>
+    <footer class="text-center small text-muted pb-3">
+      {{ empresa.nombre_comercial }} · {{ empresa.ubicacion }} · Tel. {{ empresa.telefono }}
+    </footer>
+  </div>
+{% else %}
+  {% block sin_sesion %}{% endblock %}
+{% endif %}
+<script src="{% static 'vendor/bootstrap/bootstrap.bundle.min.js' %}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

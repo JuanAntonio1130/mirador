@@ -1,0 +1,48 @@
+{% load static xaf_tags %}<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Reporte de ventas</title>
+  <link rel="stylesheet" href="static/css/pdf.css">
+</head>
+<body>
+{% include "partials/pdf_cabecera.html" with documento="REPORTE DE VENTAS" subtitulo=periodo %}
+<h3 class="seccion">FACTURAS DEL PERIODO — {{ periodo }}</h3>
+<table class="tabla-datos">
+  <thead><tr><th>N°</th><th>FECHA</th><th>CLIENTE</th><th>CONCEPTO</th><th>ESTADO</th>
+    <th class="num">TOTAL</th><th class="num">PAGADO</th><th class="num">SALDO</th></tr></thead>
+  <tbody>
+    {% for f in facturas %}
+    <tr>
+      <td>N° {{ f.numero03 }}</td>
+      <td>{{ f.fecha_emision|date:"d/m/Y" }}</td>
+      <td><strong>{{ f.cliente.nombre }}</strong></td>
+      <td>{{ f.concepto }}{% if f.lugar %} · {{ f.lugar }}{% endif %}</td>
+      <td>{{ f.titulo_estado }}</td>
+      <td class="num">{{ f.total_general|xaf }}</td>
+      <td class="num">{{ f.total_pagado|xaf }}</td>
+      <td class="num">{{ f.saldo|xaf }}</td>
+    </tr>
+    {% empty %}<tr><td colspan="8" style="text-align:center;color:#8d7a68">Sin facturas en el periodo.</td></tr>
+    {% endfor %}
+    <tr class="subtotal">
+      <td colspan="5" style="text-align:right">TOTAL DEL PERIODO</td>
+      <td class="num">{{ total_periodo|xaf }}</td>
+      <td colspan="2"></td>
+    </tr>
+  </tbody>
+</table>
+
+<h3 class="seccion">RESUMEN POR CLIENTE</h3>
+<table class="tabla-datos">
+  <thead><tr><th>CLIENTE</th><th class="num">FACTURADO</th><th class="num">% DEL PERIODO</th></tr></thead>
+  <tbody>
+    {% for nombre, monto in por_cliente %}
+    <tr><td>{{ nombre }}</td><td class="num">{{ monto|xaf }}</td>
+      <td class="num">{% widthratio monto total_periodo 100 %}%</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+<p class="letras">Importe en letras: {{ numero_letras }}.</p>
+</body>
+</html>

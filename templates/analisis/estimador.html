@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% load xaf_tags %}
+{% block contenido %}
+<h3 class="texto-cafe"><i class="bi bi-calculator texto-dorado"></i> Estimación de nuevo evento</h3>
+<p class="text-muted">Introduzca comensales, días y seleccione los menús: el sistema calcula la cantidad necesaria de cada insumo, el costo estimado y el precio sugerido (con el margen configurado: {{ margen|floatformat:2 }}).</p>
+
+<div class="card mb-3"><div class="card-header">Datos del evento</div><div class="card-body">
+  {% if error %}<div class="alert alert-danger" role="alert">{{ error }}</div>{% endif %}
+  <form method="post">{% csrf_token %}
+    <div class="row g-3 align-items-end">
+      <div class="col-6 col-md-2"><label class="form-label">Comensales *</label><input type="number" min="1" class="form-control" name="comensales" required value="{{ resultado.comensales|default:50 }}"></div>
+      <div class="col-6 col-md-2"><label class="form-label">Días *</label><input type="number" min="1" class="form-control" name="dias" required value="{{ resultado.dias|default:1 }}"></div>
+      <div class="col-md-3"><label class="form-label">Fecha de inicio</label><input type="date" class="form-control" name="fecha_inicio" value="{{ resultado.fecha_inicio }}"></div>
+      <div class="col-md-3"><label class="form-label">Cliente</label>
+        <select class="form-select" name="cliente">
+          <option value="">— (opcional) —</option>
+          {% for c in clientes %}<option value="{{ c.pk }}" {% if resultado.cliente_id == c.pk|stringformat:"s" %}selected{% endif %}>{{ c.nombre }}</option>{% endfor %}
+        </select></div>
+      <div class="col-md-2"><label class="form-label">Lugar</label><input type="text" class="form-control" name="lugar" value="{{ resultado.lugar|default:'Bata' }}"></div>
+      <div class="col-12">
+        <label class="form-label fw-bold">Menús / conceptos *</label>
+        <div class="row">
+          {% for m in menus %}
+          <div class="col-6 col-md-4">
+            <div class="form-check">
+              <input class="form-check-input" type="checkbox" name="menus" value="{{ m.pk }}" id="menu{{ m.pk }}">
+              <label class="form-check-label" for="menu{{ m.pk }}">{{ m.nombre }} <span class="text-muted small">({{ m.precio_comensal|xaf }}/comensal)</span></label>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      <div class="col-12"><button class="btn btn-cafe"><i class="bi bi-calculator"></i> Estimar</button></div>
+    </div>
+  </form>
+</div></div>
+
+{% if resultado %}
+<div class="card mb-3"><div class="card-header"><i class="bi bi-list-check texto-dorado"></i> Insumos necesarios ({{ resultado.comensales }} comensales × {{ resultado.dias }} día{{ resultado.dias|pluralize }})</div>
+  <div class="card-body">
+    <div class="table-responsive"><table class="table tabla-mk">
+      <thead><tr><th>Insumo</th><th>Categoría</th><th class="text-end">Cantidad</th><th class="text-end">Costo unitario</th><th class="text-end">Costo total</th></tr></thead>
+      <tbody>
+        {% for i in resultado.insumos %}
+        <tr><td class="fw-bold">{{ i.nombre }}</td><td>{{ i.categoria }}</td>
+          <td class="text-end">{{ i.cantidad|floatformat:2 }} {{ i.unidad }}</td>
+          <td class="text-end">{{ i.costo_unitario|xaf }}</td>
+          <td class="text-end">{{ i.costo|xaf }}</td></tr>
+        {% endfor %}
+      </tbody>
+      <tfoot>
+        <tr><th colspan="4" class="text-end">COSTO TOTAL ESTIMADO</th><th class="text-end">{{ resultado.costo_total|xaf }} {{ empresa.moneda }}</th></tr>
+        <tr><th colspan="4" class="text-end">Costo por comensal/día</th><th class="text-end">{{ resultado.costo_por_comensal|xaf }}</th></tr>
+        <tr><th colspan="4" class="text-end">Ingreso facturado (precios actuales)</th><th class="text-end">{{ resultado.ingreso_total|xaf }}</th></tr>
+        <tr><th colspan="4" class="text-end">PRECIO SUGERIDO por comensal/día (margen {{ resultado.margen|floatformat:2 }})</th><th class="text-end texto-cafe fs-5">{{ resultado.precio_sugerido|xaf }} {{ empresa.moneda }}</th></tr>
+      </tfoot>
+    </table></div>
+    <div class="d-flex gap-2 flex-wrap mt-2">
+      <a class="btn btn-dorado" href="{% url 'analisis:lista_compras_pdf' %}?comensales={{ resultado.comensales }}&dias={{ resultado.dias }}&{% for m in resultado.menus %}menus={{ m.pk }}&{% endfor %}fecha_inicio={{ resultado.fecha_inicio }}" target="_blank">
+        <i class="bi bi-filetype-pdf"></i> Lista de compras PDF</a>
+      <a class="btn btn-outline-secondary" href="{% url 'analisis:lista_compras_csv' %}?comensales={{ resultado.comensales }}&dias={{ resultado.dias }}&{% for m in resultado.menus %}menus={{ m.pk }}&{% endfor %}">
+        <i class="bi bi-filetype-csv"></i> CSV</a>
+      {% if resultado.cliente_id %}
+      <form method="post" action="{% url 'facturacion:desde_estimacion' %}">{% csrf_token %}
+        <input type="hidden" name="cliente" value="{{ resultado.cliente_id }}">
+        <input type="hidden" name="comensales" value="{{ resultado.comensales }}">
+        <input type="hidden" name="dias" value="{{ resultado.dias }}">
+        <input type="hidden" name="fecha_inicio" value="{{ resultado.fecha_inicio }}">
+        <input type="hidden" name="lugar" value="{{ resultado.lugar }}">
+        {% for m in resultado.menus %}<input type="hidden" name="menus" value="{{ m.pk }}">{% endfor %}
+        <button class="btn btn-cafe"><i class="bi bi-receipt"></i> Crear proforma desde la estimación</button>
+      </form>
+      {% else %}<span class="text-muted small align-self-center">Seleccione un cliente en el formulario para poder crear la proforma directamente.</span>{% endif %}
+    </div>
+  </div></div>
+{% endif %}
+{% endblock %}

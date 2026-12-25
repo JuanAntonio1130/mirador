@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block contenido %}
+<h3 class="texto-cafe"><i class="bi bi-person-gear texto-dorado"></i> {{ titulo }}</h3>
+<div class="card" style="max-width:640px"><div class="card-body">
+  <form method="post">{% csrf_token %}
+    <div class="row g-3">
+      {% if form.username %}
+      <div class="col-md-6"><label class="form-label">{{ form.username.label }}</label>{{ form.username }} {{ form.username.errors }}</div>
+      {% endif %}
+      <div class="col-md-6"><label class="form-label">{{ form.first_name.label }}</label>{{ form.first_name }} {{ form.first_name.errors }}</div>
+      {% if form.email %}
+      <div class="col-md-6"><label class="form-label">{{ form.email.label }}</label>{{ form.email }}</div>
+      {% endif %}
+      <div class="col-md-6"><label class="form-label">{{ form.password1.label }}</label>{{ form.password1 }} {{ form.password1.errors }}</div>
+      <div class="col-md-6"><label class="form-label">{{ form.password2.label }}</label>{{ form.password2 }} {{ form.password2.errors }}</div>
+      <div class="col-12">
+        <label class="form-label fw-bold">{{ form.grupos.label }}</label>
+        {{ form.grupos }} {{ form.grupos.errors }}
+        <div class="form-text">Roles: Cajero/Facturación · Cocina/Inventario · RRHH/Nómina.</div>
+      </div>
+      {% if form.activo %}<div class="col-12">{{ form.activo }} {{ form.activo.label_tag }}</div>{% endif %}
+    </div>
+    {{ form.non_field_errors }}
+    <button class="btn btn-cafe mt-3"><i class="bi bi-save"></i> Guardar</button>
+    <a href="{% url 'core:usuarios' %}" class="btn btn-outline-secondary mt-3">Cancelar</a>
+  </form>
+</div></div>
+{% endblock %}

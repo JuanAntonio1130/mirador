@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block contenido %}
+<h3 class="texto-cafe"><i class="bi bi-file-earmark-bar-graph texto-dorado"></i> Reportes PDF y CSV</h3>
+<p class="text-muted">Todos los reportes incluyen el logotipo corporativo, encabezado, fecha de generación y pie de página. Seleccione el mes y genere.</p>
+
+<div class="card mb-3"><div class="card-body">
+  <form method="get" class="row g-2 align-items-end">
+    <div class="col-md-4"><label class="form-label small">Mes</label>
+      <select class="form-select" name="mes">
+        {% for n in meses %}<option value="{{ forloop.counter }}" {% if forloop.counter == mes %}selected{% endif %}>{{ n }}</option>{% endfor %}
+      </select></div>
+    <div class="col-md-4"><label class="form-label small">Año</label>
+      <input type="number" class="form-control" name="anio" value="{{ anio }}"></div>
+    <div class="col-md-4"><button class="btn btn-cafe w-100"><i class="bi bi-calendar3"></i> Fijar periodo (los enlaces usan este mes)</button></div>
+  </form>
+</div></div>
+
+<div class="row g-3">
+  <div class="col-md-6">
+    <div class="card h-100"><div class="card-header"><i class="bi bi-cash-coin texto-dorado"></i> Ventas / facturación</div>
+      <div class="card-body">
+        <p class="small mb-3">Facturación del mes por cliente y evento, con total del periodo e importe en letras.</p>
+        <a class="btn btn-dorado btn-sm" href="{% url 'reportes:ventas_pdf' %}?mes={{ mes }}&anio={{ anio }}" target="_blank"><i class="bi bi-filetype-pdf"></i> PDF</a>
+        <a class="btn btn-outline-secondary btn-sm" href="{% url 'reportes:ventas_csv' %}?mes={{ mes }}&anio={{ anio }}"><i class="bi bi-filetype-csv"></i> CSV</a>
+      </div></div>
+  </div>
+  <div class="col-md-6">
+    <div class="card h-100"><div class="card-header"><i class="bi bi-box-seam texto-dorado"></i> Consumo de insumos</div>
+      <div class="card-body">
+        <p class="small mb-3">Consumo mensual agregado por insumo y comparativa de carnes/proteínas en kg y porcentajes.</p>
+        <a class="btn btn-dorado btn-sm" href="{% url 'reportes:consumo_pdf' %}?mes={{ mes }}&anio={{ anio }}" target="_blank"><i class="bi bi-filetype-pdf"></i> PDF</a>
+        <a class="btn btn-outline-secondary btn-sm" href="{% url 'reportes:consumo_csv' %}?mes={{ mes }}&anio={{ anio }}"><i class="bi bi-filetype-csv"></i> CSV</a>
+      </div></div>
+  </div>
+  <div class="col-md-6">
+    <div class="card h-100"><div class="card-header"><i class="bi bi-graph-up-arrow texto-dorado"></i> Rentabilidad por evento</div>
+      <div class="card-body">
+        <p class="small mb-3">Ingresos vs costo estimado de receta por evento y margen bruto del mes.</p>
+        <a class="btn btn-dorado btn-sm" href="{% url 'reportes:rentabilidad_pdf' %}?mes={{ mes }}&anio={{ anio }}" target="_blank"><i class="bi bi-filetype-pdf"></i> PDF</a>
+      </div></div>
+  </div>
+  <div class="col-md-6">
+    <div class="card h-100"><div class="card-header"><i class="bi bi-people texto-dorado"></i> Nómina consolidada</div>
+      <div class="card-body">
+        <p class="small mb-3">Nómina mensual fija del restaurante + planillas de pago por catering del mes.</p>
+        <a class="btn btn-dorado btn-sm" href="{% url 'reportes:nomina_pdf' %}?mes={{ mes }}&anio={{ anio }}" target="_blank"><i class="bi bi-filetype-pdf"></i> PDF</a>
+      </div></div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,13 @@
+services:
+  web:
+    build: .
+    container_name: mirador-web
+    ports:
+      - "${MIRADOR_BIND:-127.0.0.1}:${MIRADOR_PORT:-8001}:8000"
+    volumes:
+      - ./data:/app/data          # base de datos SQLite + logo/sello/firma subidos
+    environment:
+      - DEBUG=0
+      - ALLOWED_HOSTS=${ALLOWED_HOSTS:?Defina ALLOWED_HOSTS en .env}
+      - SECRET_KEY=${SECRET_KEY:?Defina SECRET_KEY en .env}
+    restart: unless-stopped

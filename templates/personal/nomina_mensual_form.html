@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block contenido %}
+<h3 class="texto-cafe"><i class="bi bi-cash-stack texto-dorado"></i>
+  {% if objeto %}Editar nómina: {{ objeto.get_mes_nombre }} {{ objeto.anio }}{% else %}Nueva nómina mensual{% endif %}</h3>
+<form method="post">{% csrf_token %}
+  <div class="card mb-3"><div class="card-body">
+    <div class="row g-3">
+      <div class="col-md-4"><label class="form-label">{{ form.mes.label }}</label>{{ form.mes }} {{ form.mes.errors }}</div>
+      <div class="col-md-4"><label class="form-label">{{ form.anio.label }}</label>{{ form.anio }} {{ form.anio.errors }}</div>
+      <div class="col-12"><label class="form-label">{{ form.notas.label }}</label>{{ form.notas }} {{ form.notas.errors }}</div>
+    </div>
+    {{ form.non_field_errors }}
+  </div></div>
+  {% if not objeto %}
+  <div class="alert alert-info py-2" role="note">
+    Se precargan todos los empleados activos con el salario de sus fichas.
+    Usa la <i class="bi bi-x-lg" aria-hidden="true"></i> para quitar de esta nómina a quien no corresponda.
+  </div>
+  {% endif %}
+  <div class="card mb-3"><div class="card-header d-flex justify-content-between align-items-center">
+      <span>Líneas (salario base + bonos − deducciones)</span>
+      <button type="button" class="btn btn-sm btn-dorado" id="mk-add-nomina"><i class="bi bi-plus-lg"></i> Añadir empleado</button>
+    </div><div class="card-body">
+    <div class="table-responsive"><table class="table table-sm mk-fila-formset">
+      <thead><tr><th style="min-width:220px">Empleado</th><th style="width:160px">Salario base</th><th style="width:130px">Bonos</th><th style="width:140px">Deducciones</th><th class="text-end" style="width:40px"></th></tr></thead>
+      <tbody id="lineas-tbody">
+        {% for f in formset %}
+        <tr><td>{% for hidden in f.hidden_fields %}{{ hidden }}{% endfor %}{{ f.empleado }}{{ f.empleado.errors }}</td>
+          <td>{{ f.salario_base }}{{ f.salario_base.errors }}</td>
+          <td>{{ f.bonos }}{{ f.bonos.errors }}</td>
+          <td>{{ f.deducciones }}{{ f.deducciones.errors }}</td>
+          <td class="text-end">{{ f.DELETE }}<button type="button" class="btn btn-sm btn-outline-danger mk-eliminar-fila"><i class="bi bi-x-lg"></i></button></td></tr>
+        {% endfor %}
+      </tbody>
+    </table></div>
+    <template id="fila-plantilla">
+      <tr><td>{% for hidden in formset.empty_form.hidden_fields %}{{ hidden }}{% endfor %}{{ formset.empty_form.empleado }}</td><td>{{ formset.empty_form.salario_base }}</td>
+        <td>{{ formset.empty_form.bonos }}</td><td>{{ formset.empty_form.deducciones }}</td>
+        <td class="text-end">{{ formset.empty_form.DELETE }}<button type="button" class="btn btn-sm btn-outline-danger mk-eliminar-fila"><i class="bi bi-x-lg"></i></button></td></tr>
+    </template>
+    {{ formset.management_form }}
+    {{ formset.non_form_errors }}
+  </div></div>
+  <button class="btn btn-cafe"><i class="bi bi-save"></i> Guardar</button>
+  <a href="{% url 'personal:nominas_mensuales' %}" class="btn btn-outline-secondary">Cancelar</a>
+</form>
+{% endblock %}
+{% block scripts %}
+<script>
+document.addEventListener('click', function (e) {
+  if (e.target.closest('.mk-eliminar-fila')) {
+    e.preventDefault();
+    const fila = e.target.closest('tr');
+    const chk = fila.querySelector('input[type=checkbox][name$=DELETE]');
+    if (chk) { chk.checked = true; fila.style.display = 'none'; }
+  }
+});
+document.getElementById('mk-add-nomina').addEventListener('click', function () {
+  const total = parseInt(document.querySelector('[name=lineas-TOTAL_FORMS]').value);
+  let html = document.getElementById('fila-plantilla').innerHTML.replaceAll('__prefix__', total);
+  document.getElementById('lineas-tbody').insertAdjacentHTML('beforeend', html);
+  document.querySelector('[name=lineas-TOTAL_FORMS]').value = total + 1;
+});
+</script>
+{% endblock %}

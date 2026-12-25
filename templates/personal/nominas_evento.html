@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% load xaf_tags %}
+{% block contenido %}
+<h3 class="texto-cafe"><i class="bi bi-cash-coin texto-dorado"></i> Nóminas por servicio de catering</h3>
+<p class="text-muted">Cada planilla se vincula a un evento (factura) concreto y genera un PDF firmable con casilla de firma por trabajador.</p>
+<div class="card"><div class="card-body">
+  <a href="{% url 'personal:nomina_evento_crear' %}" class="btn btn-cafe btn-sm mb-3"><i class="bi bi-plus-lg"></i> Nueva planilla por evento</a>
+  <div class="table-responsive"><table class="table tabla-mk table-hover align-middle">
+    <thead><tr><th>Evento</th><th>Cliente</th><th>Fecha pago</th><th>Trabajadores</th><th class="text-end">Total a pagar</th><th></th></tr></thead>
+    <tbody>
+      {% for n in nominas %}
+      <tr>
+        <td class="fw-bold">Factura N° {{ n.factura.numero|stringformat:"03d" }}</td>
+        <td>{{ n.factura.cliente.nombre }}</td>
+        <td>{{ n.fecha|date:"d/m/Y"|default:"—" }}</td>
+        <td>{{ n.lineas.count }}</td>
+        <td class="text-end">{{ n.total_pagar|xaf }} {{ empresa.moneda }}</td>
+        <td class="text-end text-nowrap">
+          <a class="btn btn-sm btn-outline-secondary" href="{% url 'personal:nomina_evento_detalle' n.pk %}"><i class="bi bi-eye"></i></a>
+          <a class="btn btn-sm btn-outline-secondary" href="{% url 'personal:nomina_evento_pdf' n.pk %}" target="_blank"><i class="bi bi-filetype-pdf"></i></a>
+          <a class="btn btn-sm btn-outline-secondary" href="{% url 'personal:nomina_evento_editar' n.pk %}"><i class="bi bi-pencil"></i></a>
+        </td>
+      </tr>
+      {% empty %}<tr><td colspan="6" class="text-center text-muted py-3">Sin nóminas por evento.</td></tr>{% endfor %}
+    </tbody>
+  </table></div>
+</div></div>
+{% endblock %}

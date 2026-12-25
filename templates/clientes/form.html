@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block contenido %}
+<h3 class="texto-cafe"><i class="bi bi-person-plus texto-dorado"></i> {% if objeto %}Editar cliente{% else %}Nuevo cliente{% endif %}</h3>
+<div class="card" style="max-width:680px"><div class="card-body">
+  <form method="post">{% csrf_token %}
+    <div class="row g-3">
+      <div class="col-md-6"><label class="form-label">{{ form.nombre.label }} *</label>{{ form.nombre }} {{ form.nombre.errors }}</div>
+      <div class="col-md-6"><label class="form-label">{{ form.nif.label }}</label>{{ form.nif }}</div>
+      <div class="col-md-6"><label class="form-label">{{ form.telefono.label }}</label>{{ form.telefono }}</div>
+      <div class="col-md-6"><label class="form-label">{{ form.email.label }}</label>{{ form.email }}</div>
+      <div class="col-md-8"><label class="form-label">{{ form.direccion.label }}</label>{{ form.direccion }}</div>
+      <div class="col-md-4">{{ form.activo }} {{ form.activo.label_tag }}</div>
+      <div class="col-12"><label class="form-label">{{ form.notas.label }}</label>{{ form.notas }}</div>
+    </div>
+    {{ form.non_field_errors }}
+    <button class="btn btn-cafe mt-3"><i class="bi bi-save"></i> Guardar</button>
+    <a href="{% url 'clientes:lista' %}" class="btn btn-outline-secondary mt-3">Cancelar</a>
+  </form>
+</div></div>
+{% endblock %}

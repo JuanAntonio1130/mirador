@@ -1,0 +1,26 @@
+{% load xaf_tags %}
+<div class="table-responsive"><table class="table tabla-mk table-hover align-middle">
+  <thead><tr><th>N°</th><th>Fecha</th><th>Cliente</th><th>Concepto</th><th>Lugar</th><th>Estado</th><th>Días</th><th class="text-end">Total</th><th class="text-end">Saldo</th><th></th></tr></thead>
+  <tbody>
+    {% for f in facturas %}
+    <tr>
+      <td class="fw-bold">N° {{ f.numero|stringformat:"03d" }}</td>
+      <td>{{ f.fecha_emision|date:"d/m/Y" }}</td>
+      <td>{{ f.cliente.nombre }}</td>
+      <td>{{ f.concepto }}</td>
+      <td>{{ f.lugar }}</td>
+      <td><span class="badge badge-estado badge-estado-{{ f.estado }}">{{ f.estado|etiqueta_estado }}</span></td>
+      <td>{{ f.num_dias }}</td>
+      <td class="text-end">{{ f.total_general|xaf }}</td>
+      <td class="text-end">{% if f.estado == 'PAGADA' %}0{% else %}{{ f.saldo|xaf }}{% endif %}</td>
+      <td class="text-end text-nowrap">
+        <a class="btn btn-sm btn-outline-secondary" href="{% url 'facturacion:detalle' f.pk %}" title="Ver"><i class="bi bi-eye"></i></a>
+        <a class="btn btn-sm btn-outline-secondary" href="{% url 'facturacion:pdf' f.pk %}" target="_blank" title="PDF"><i class="bi bi-filetype-pdf"></i></a>
+        <a class="btn btn-sm btn-outline-secondary" href="{% url 'facturacion:editar' f.pk %}" title="Editar"><i class="bi bi-pencil"></i></a>
+      </td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="10" class="text-center text-muted py-3">No hay documentos{% if filtros.q or filtros.estado or filtros.cliente %} con esos filtros{% endif %}.</td></tr>
+    {% endfor %}
+  </tbody>
+</table></div>

@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% load xaf_tags %}
+{% block contenido %}
+<h3 class="texto-cafe"><i class="bi bi-cash-stack texto-dorado"></i> Nóminas mensuales (restaurante)</h3>
+<div class="card"><div class="card-body">
+  <a href="{% url 'personal:nomina_mensual_crear' %}" class="btn btn-cafe btn-sm mb-3"><i class="bi bi-plus-lg"></i> Nueva nómina mensual</a>
+  <div class="table-responsive"><table class="table tabla-mk table-hover align-middle">
+    <thead><tr><th>Periodo</th><th>Estado</th><th>Empleados</th><th class="text-end">Total neto</th><th></th></tr></thead>
+    <tbody>
+      {% for n in nominas %}
+      <tr>
+        <td class="fw-bold">{{ n.get_mes_nombre }} {{ n.anio }}</td>
+        <td><span class="badge {% if n.estado == 'CERRADA' %}bg-success{% else %}bg-secondary{% endif %}">{{ n.estado }}</span></td>
+        <td>{{ n.lineas.count }}</td>
+        <td class="text-end">{{ n.total_neto|xaf }} {{ empresa.moneda }}</td>
+        <td class="text-end text-nowrap">
+          <a class="btn btn-sm btn-outline-secondary" href="{% url 'personal:nomina_mensual_detalle' n.pk %}"><i class="bi bi-eye"></i></a>
+          <a class="btn btn-sm btn-outline-secondary" href="{% url 'personal:nomina_mensual_pdf' n.pk %}" target="_blank"><i class="bi bi-filetype-pdf"></i></a>
+          {% if n.estado == 'BORRADOR' %}
+            <a class="btn btn-sm btn-outline-secondary" href="{% url 'personal:nomina_mensual_editar' n.pk %}"><i class="bi bi-pencil"></i></a>
+          {% endif %}
+        </td>
+      </tr>
+      {% empty %}<tr><td colspan="5" class="text-center text-muted py-3">Sin nóminas mensuales.</td></tr>{% endfor %}
+    </tbody>
+  </table></div>
+</div></div>
+{% endblock %}

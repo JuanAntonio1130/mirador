@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% load xaf_tags %}
+{% block contenido %}
+<h3 class="texto-cafe"><i class="bi bi-receipt texto-dorado"></i> Facturas y Proformas</h3>
+<div class="card"><div class="card-body">
+  <div class="d-flex gap-2 mb-3 flex-wrap align-items-center">
+    <a href="{% url 'facturacion:crear' %}" class="btn btn-cafe btn-sm"><i class="bi bi-plus-lg"></i> Nueva proforma</a>
+    <a href="{% url 'facturacion:csv' %}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-filetype-csv"></i> Exportar CSV</a>
+    <form class="ms-auto d-flex gap-2 flex-wrap" hx-get="{% url 'facturacion:lista' %}" hx-target="#tabla-facturas" hx-trigger="input changed delay:300ms, change" hx-include="this">
+      <input class="form-control form-control-sm" style="max-width:200px" type="search" name="q" value="{{ filtros.q }}" placeholder="Cliente o concepto…">
+      <select class="form-select form-select-sm" style="max-width:160px" name="estado">
+        <option value="">Todos los estados</option>
+        <option value="BORRADOR" {% if filtros.estado == 'BORRADOR' %}selected{% endif %}>Borrador</option>
+        <option value="PROFORMA" {% if filtros.estado == 'PROFORMA' %}selected{% endif %}>Proforma</option>
+        <option value="FINAL" {% if filtros.estado == 'FINAL' %}selected{% endif %}>Factura Final</option>
+        <option value="PAGADA" {% if filtros.estado == 'PAGADA' %}selected{% endif %}>Pagada</option>
+      </select>
+      <select class="form-select form-select-sm" style="max-width:180px" name="cliente">
+        <option value="">Todos los clientes</option>
+        {% for c in clientes %}<option value="{{ c.pk }}" {% if filtros.cliente == c.pk|stringformat:"s" %}selected{% endif %}>{{ c.nombre }}</option>{% endfor %}
+      </select>
+    </form>
+  </div>
+  <div id="tabla-facturas">{% include "facturacion/_tabla.html" %}</div>
+</div></div>
+{% endblock %}

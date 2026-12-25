@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% load xaf_tags %}
+{% block titulo %}Inicio · {{ empresa.nombre_comercial }}{% endblock %}
+{% block contenido %}
+<h3 class="texto-cafe"><i class="bi bi-house-door texto-dorado"></i> Bienvenido, {{ request.user.get_full_name|default:request.user.username }}</h3>
+<p class="text-muted">Plataforma de gestión de facturación, catering, insumos y nóminas.</p>
+
+<div class="row g-3 mb-4">
+  {% with es_admin=es_admin %}
+  <div class="col-6 col-lg-3">
+    <div class="card kpi h-100"><div class="card-body">
+      <div class="etiqueta">Eventos este mes</div>
+      <div class="valor">{{ resumen.facturas_mes }}</div>
+    </div></div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card kpi h-100"><div class="card-body">
+      <div class="etiqueta">Facturado este mes</div>
+      <div class="valor">{{ resumen.total_mes|xaf }} <span class="small text-muted">{{ empresa.moneda }}</span></div>
+    </div></div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card kpi h-100"><div class="card-body">
+      <div class="etiqueta">Facturas finales pendientes de pago</div>
+      <div class="valor">{{ resumen.pendientes }}</div>
+    </div></div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card kpi h-100"><div class="card-body">
+      <div class="etiqueta">Proformas activas</div>
+      <div class="valor">{{ resumen.proformas }}</div>
+    </div></div>
+  </div>
+  {% endwith %}
+</div>
+
+<div class="row g-3">
+  <div class="col-md-6">
+    <div class="card h-100"><div class="card-header"><i class="bi bi-receipt me-1 texto-dorado"></i> Facturación de catering</div>
+      <div class="card-body">
+        <p class="mb-3">Cree proformas con el formato del restaurante, conviértalas en facturas finales y registre los pagos de sus clientes.</p>
+        {% if es_admin or 'Cajero/Facturación' in grupos %}
+        <a href="{% url 'facturacion:lista' %}" class="btn btn-cafe btn-sm"><i class="bi bi-list-ul"></i> Ver facturas</a>
+        <a href="{% url 'facturacion:crear' %}" class="btn btn-dorado btn-sm"><i class="bi bi-plus-lg"></i> Nueva proforma</a>
+        {% else %}<span class="text-muted small">Su rol no incluye facturación.</span>{% endif %}
+      </div>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="card h-100"><div class="card-header"><i class="bi bi-calculator me-1 texto-dorado"></i> Estimaciones y compras</div>
+      <div class="card-body">
+        <p class="mb-3">Estime insumos y costos de un nuevo evento a partir de las recetas y obtenga la lista de compras en PDF.</p>
+        <a href="{% url 'analisis:estimador' %}" class="btn btn-cafe btn-sm"><i class="bi bi-calculator"></i> Abrir estimador</a>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="card h-100"><div class="card-header"><i class="bi bi-file-earmark-bar-graph me-1 texto-dorado"></i> Reportes PDF</div>
+      <div class="card-body">
+        <p class="mb-3">Ventas mensuales, consumo de insumos, rentabilidad por evento y nómina consolidada, con el logotipo corporativo.</p>
+        <a href="{% url 'reportes:menu' %}" class="btn btn-cafe btn-sm"><i class="bi bi-files"></i> Generar reportes</a>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="card h-100"><div class="card-header"><i class="bi bi-gear me-1 texto-dorado"></i> Configuración</div>
+      <div class="card-body">
+        <p class="mb-3">Actualice el logotipo, el sello y la firma: se aplican al instante en la web y en todos los PDF.</p>
+        {% if es_admin %}
+        <a href="{% url 'core:empresa' %}" class="btn btn-cafe btn-sm"><i class="bi bi-gear"></i> Configuración de empresa</a>
+        <a href="{% url 'core:respaldo' %}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-database-down"></i> Respaldo</a>
+        {% else %}<span class="text-muted small">Solo el Administrador gestiona la configuración.</span>{% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
